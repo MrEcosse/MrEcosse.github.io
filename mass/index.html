@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MASS — Music Assistant Shelf Selector · Beyond the Veg</title>
+<meta name="description" content="MASS turns a long touch screen into a shelf of your music: local and streaming albums, playlists, podcasts, audiobooks and radio, for Music Assistant. Free and open source.">
+<!-- Preview page: not linked from the home page yet. Remove this line at launch so search engines can find it. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1115">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:title" content="MASS — your music on a shelf">
+<meta property="og:description" content="A free, open-source shelf for your Music Assistant library: albums, playlists, podcasts, audiobooks and radio, on a Raspberry Pi touch display.">
+<meta property="og:image" content="https://beyondtheveg.co.uk/mass/media/albums.jpg">
+<style>
+  :root {
+    --bg: #0d1115;
+    --panel: #121820;
+    --ink: #eef2f3;
+    --body: #c9d5dc;
+    --muted: #9fb4c3;
+    --line: rgba(159, 180, 195, 0.16);
+    --teal: #00d8fa;
+    --green: #38f178;
+    --carrot: #fb8011;
+    --amber: #fca408;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background:
+      radial-gradient(1100px 560px at 50% -10%, rgba(0, 216, 250, 0.08), transparent 60%),
+      var(--bg);
+    scroll-behavior: smooth;
+  }
+  body {
+    color: var(--ink);
+    font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img, video { display: block; max-width: 100%; }
+  .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+  section { padding: clamp(56px, 9vw, 104px) 0 0; }
+  .eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -.005em; }
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; margin-top: 8px; }
+  h3 { font-size: 1.12rem; font-weight: 800; }
+  .lede { margin-top: 14px; color: var(--body); font-size: clamp(1rem, 2vw, 1.12rem); max-width: 62ch; }
+
+  /* ---------- Top bar ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .top a.home { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .top a.home img { height: 34px; width: auto; }
+  .top .gh { font-size: .85rem; font-weight: 700; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .top .gh:hover { border-color: var(--teal); }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding-top: clamp(24px, 5vw, 48px); }
+  .hero .logo { width: min(560px, 92%); height: auto; margin-inline: auto; }
+  .hero h1 { margin-top: 18px; font-size: clamp(1.9rem, 5vw, 3.3rem); font-weight: 800; }
+  .hero h1 .hl { background: linear-gradient(90deg, var(--amber), var(--green) 55%, var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .lede { margin-inline: auto; text-align: center; }
+  .chips { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .chip { font-size: .78rem; font-weight: 700; letter-spacing: .04em; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); color: var(--body); background: rgba(255,255,255,.03); }
+  .chip.is-free { border-color: rgba(56,241,120,.45); color: var(--green); }
+  .ctas { margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 999px; font-weight: 800; font-size: .95rem; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .btn.primary { background: linear-gradient(90deg, #1fc45e, #04adc0); color: #05110b; box-shadow: 0 8px 28px rgba(4, 173, 192, .25); }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(4, 173, 192, .35); }
+  .btn.ghost { border: 1px solid rgba(0, 216, 250, .4); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* The bar display */
+  .bezel {
+    margin: clamp(36px, 6vw, 60px) auto 0;
+    padding: clamp(6px, 1.1vw, 12px);
+    border-radius: clamp(10px, 1.6vw, 18px);
+    background: linear-gradient(180deg, #262d36, #12161c);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.55), 0 0 120px rgba(0, 216, 250, .06);
+  }
+  .bezel .screen { position: relative; aspect-ratio: 32 / 9; border-radius: clamp(4px, .6vw, 8px); overflow: hidden; background: #000; }
+  .bezel video, .bezel .screen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .caption { margin-top: 12px; text-align: center; color: var(--muted); font-size: .82rem; }
+
+  /* ---------- Shelf idea ---------- */
+  .idea { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .idea p + p { margin-top: 12px; }
+  .idea .points { list-style: none; display: grid; gap: 12px; }
+  .idea .points li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); color: var(--body); font-size: .95rem; }
+  .idea .points b { color: var(--ink); }
+  .sq { flex: none; width: 12px; height: 12px; margin-top: 6px; }
+
+  /* ---------- Section showcase ---------- */
+  .tabs { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 14px; background: #0a0e12; border: 1px solid var(--line); width: fit-content; }
+  .tab { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 9px 14px; border-radius: 9px; cursor: pointer; transition: color .2s, background .2s; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { background: #1c2530; color: var(--ink); box-shadow: inset 0 -2px 0 var(--amber); }
+  .tab:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .panel { margin-top: 18px; }
+  .panel .bezel { margin-top: 0; }
+  .panel-text { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: start; }
+  .panel-text h3 { font-size: 1.35rem; }
+  .panel-text p { margin-top: 6px; color: var(--body); max-width: 70ch; }
+  .panel-text .what { font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+
+  /* ---------- Extras: party + room ---------- */
+  .duo { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01)); }
+  .card .media { aspect-ratio: 32 / 9; background: #000; border-bottom: 1px solid var(--line); position: relative; }
+  .card .media video, .card .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card .body { padding: 18px 20px 20px; }
+  .card p { margin-top: 6px; color: var(--body); font-size: .95rem; }
+  .card .what { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- Feature grid ---------- */
+  .grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feat { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.025); }
+  .feat .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(0,216,250,.08); color: var(--teal); }
+  .feat .ico svg { width: 20px; height: 20px; }
+  .feat h3 { margin-top: 14px; font-size: 1rem; }
+  .feat p { margin-top: 6px; color: var(--body); font-size: .92rem; }
+
+  /* ---------- Free + try it ---------- */
+  .free {
+    position: relative; overflow: hidden;
+    border-radius: 24px; border: 1px solid rgba(56,241,120,.28);
+    background:
+      radial-gradient(600px 260px at 0% 0%, rgba(56,241,120,.12), transparent 70%),
+      radial-gradient(600px 260px at 100% 100%, rgba(0,216,250,.10), transparent 70%),
+      var(--panel);
+    padding: clamp(28px, 5vw, 56px);
+  }
+  .free h2 { margin-top: 6px; }
+  .free .cols { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .step { padding: 22px; border-radius: 16px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
+  .step .n { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+  .step h3 { margin-top: 6px; }
+  .step p { margin-top: 8px; color: var(--body); font-size: .95rem; }
+  .step ul { margin-top: 10px; padding-left: 18px; color: var(--body); font-size: .93rem; }
+  .step li + li { margin-top: 4px; }
+  .same { margin-top: 22px; display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border-radius: 14px; background: rgba(56,241,120,.08); border: 1px solid rgba(56,241,120,.28); color: var(--ink); font-size: .98rem; }
+  .same svg { flex: none; width: 22px; height: 22px; color: var(--green); margin-top: 1px; }
+  .free .ctas { justify-content: flex-start; }
+
+  /* ---------- Needs ---------- */
+  .needs { margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .need { padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.025); }
+  .need .tag { font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .need .tag.opt { color: var(--amber); }
+  .need h3 { margin-top: 6px; font-size: .98rem; }
+  .need p { margin-top: 6px; color: var(--body); font-size: .9rem; }
+
+  /* ---------- Final CTA ---------- */
+  .final { text-align: center; padding-bottom: clamp(40px, 7vw, 80px); }
+  .final .lede { margin-inline: auto; }
+  .status-note { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+  .status-note .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .small { margin-top: 44px; color: var(--muted); font-size: .8rem; max-width: 80ch; margin-inline: auto; }
+  .small p + p { margin-top: 8px; }
+
+  footer { padding: 28px 16px 32px; text-align: center; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer a:hover { border-color: var(--teal); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .needs { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .idea, .duo, .free .cols { grid-template-columns: 1fr; }
+    .panel-text { grid-template-columns: 1fr; }
+    .grid, .needs { grid-template-columns: 1fr; }
+    .tabs { width: 100%; }
+    .tab { flex: 1 1 auto; padding: 9px 8px; letter-spacing: .08em; }
+    .top a.home span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn, .tab { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="top" aria-label="Site">
+    <a class="home" href="../"><img src="../assets/favicon.svg" alt="" width="34" height="34"><span>Beyond the Veg</span></a>
+    <a class="gh" href="https://github.com/MrEcosse/MASS">MASS on GitHub</a>
+  </nav>
+</div>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <header class="hero wrap">
+    <img class="logo" src="../assets/mass-animated.svg" width="745" height="255" alt="MASS — Music Assistant Shelf Selector">
+    <h1>Your music, <span class="hl">on a shelf</span>.</h1>
+    <p class="lede">MASS turns a long, thin touch screen into a shelf of everything in your Music Assistant library: your own music and your streaming services, plus podcasts, audiobooks and radio. Browse it like a shelf at home, tap one, and press play.</p>
+    <div class="chips" aria-label="At a glance">
+      <span class="chip is-free">Free &amp; open source</span>
+      <span class="chip">For Music Assistant</span>
+      <span class="chip">Raspberry Pi 5 + bar touch display</span>
+      <span class="chip">Try it on your PC today</span>
+    </div>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/MrEcosse/MASS">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Get MASS on GitHub
+      </a>
+      <a class="btn ghost" href="#try">Try it on your PC</a>
+    </div>
+
+    <div class="bezel" role="img" aria-label="MASS on a bar display: the CD shelf, an album taken out and played">
+      <div class="screen">
+        <video src="media/albums.mp4" poster="media/albums.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      </div>
+    </div>
+    <p class="caption">Shown with MASS's demo library of made-up artists. Connected to your Music Assistant, it shows your own covers.</p>
+  </header>
+
+  <!-- ================= THE IDEA ================= -->
+  <section class="wrap" aria-labelledby="idea-h">
+    <div class="idea">
+      <div>
+        <div class="eyebrow">The shelf is the point</div>
+        <h2 id="idea-h">See what you have. Pick it. Play it.</h2>
+        <p class="lede">Rows of tiny tiles and endless menus make it easy to forget what's in your collection. MASS lays your library out the way music used to live at home: on a shelf you can run your finger along.</p>
+        <p class="lede">It shows the albums, playlists, podcasts, audiobooks and radio stations already saved in Music Assistant, whether they're files on your own server or saved from Spotify and other services. Add something there, and it appears on the shelf by itself.</p>
+      </div>
+      <ul class="points">
+        <li><span class="sq" style="background:#FB8011"></span><span><b>Everything in one place.</b> Local files and streaming services side by side, because it all comes from your Music Assistant.</span></li>
+        <li><span class="sq" style="background:#FCA408"></span><span><b>Made for touch.</b> Swipe along the shelf, tap a letter to jump, tap a spine to take it out.</span></li>
+        <li><span class="sq" style="background:#5CE128"></span><span><b>Plays on your speakers.</b> MASS is the remote; Music Assistant plays the music on whichever player you choose.</span></li>
+        <li><span class="sq" style="background:#19DB66"></span><span><b>Not a search box.</b> Discovering music is your music app's job. MASS is for enjoying what you've already chosen.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= SECTIONS ================= -->
+  <section class="wrap" id="sections" aria-labelledby="sections-h">
+    <div class="eyebrow">Five sections, five shelves</div>
+    <h2 id="sections-h">Every part of your library gets its own shelf</h2>
+    <p class="lede">Choose a section from the tabs along the bottom, just as on MASS itself.</p>
+
+    <div class="tabs" role="tablist" aria-label="MASS sections">
+      <button class="tab" role="tab" id="t-albums" aria-controls="panel" aria-selected="true" data-k="albums">Albums</button>
+      <button class="tab" role="tab" id="t-playlists" aria-controls="panel" aria-selected="false" tabindex="-1" data-k="playlists">Playlists</button>
+      <button class="tab" role="tab" id="t-podcasts" aria-controls="panel" aria-selected="false" tabindex="-1" data-k="podcasts">Podcasts</button>
+      <button class="tab" role="tab" id="t-audiobooks" aria-controls="panel" aria-selected="false" tabindex="-1" data-k="audiobooks">Audiobooks</button>
+      <button class="tab" role="tab" id="t-radio" aria-controls="panel" aria-selected="false" tabindex="-1" data-k="radio">Radio</button>
+    </div>
+
+    <div class="panel" id="panel" role="tabpanel" aria-labelledby="t-albums">
+      <div class="bezel">
+        <div class="screen">
+          <video id="pv" src="media/albums.mp4" poster="media/albums.jpg" muted loop playsinline preload="none" aria-hidden="true"></video>
+        </div>
+      </div>
+      <div class="panel-text">
+        <div>
+          <div class="what" id="pw">CDs on a shelf</div>
+          <h3 id="ph">Albums</h3>
+          <p id="pp">Your albums as CD spines, local and streaming together. Tap one and it swings out to show its cover and tracks. A colour bar on each spine tells you which services it's on and its audio quality.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PARTY + ROOM ================= -->
+  <section class="wrap" aria-labelledby="more-h">
+    <div class="eyebrow">And when you want more</div>
+    <h2 id="more-h">A jukebox for parties, and a room you can control</h2>
+    <div class="duo">
+      <article class="card">
+        <div class="media"><video data-lazy src="media/party.mp4" poster="media/party.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></div>
+        <div class="body">
+          <div class="what">Party mode</div>
+          <h3>MASS becomes a jukebox</h3>
+          <p>When Music Assistant's Party plugin is running a party, MASS turns into a jukebox by itself: a QR code for guests to request songs from their phones, the song playing on a spinning 45, and what's coming up next.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="media"><video data-lazy src="media/room.mp4" poster="media/room.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></div>
+        <div class="body">
+          <div class="what">The Room page · optional, with Home Assistant</div>
+          <h3>The room, at your fingertips</h3>
+          <p>Add the room's heating, main lights, a scene or two and the curtains, shown as brass fittings on a wall. One tap from the shelf, set up from your phone.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= EVERYWHERE ================= -->
+  <section class="wrap" aria-labelledby="feat-h">
+    <div class="eyebrow">The thoughtful bits</div>
+    <h2 id="feat-h">Made to live in the room, not on a desk</h2>
+    <div class="grid">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+        <h3>Set up from your phone</h3>
+        <p>Scan a QR code on the screen and do everything from your phone. No keyboard, no config files.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg></div>
+        <h3>One player, every section</h3>
+        <p>Switching shelves never stops the music. Start something from your phone and MASS shows it too.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+        <h3>Keeps itself up to date</h3>
+        <p>New albums and podcast episodes appear on the shelf by themselves, and MASS can update itself on a tap, with a way back.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
+        <h3>Sleeps when you do</h3>
+        <p>The screen goes dark after a while without a touch, and wakes with a tap or when the music starts.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></div>
+        <h3>Works with your amp</h3>
+        <p>Volume and mute go through Music Assistant, and MASS can even work an infrared-only amp through Home Assistant.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div>
+        <h3>Private by design</h3>
+        <p>No accounts, no analytics, no tracking. MASS talks only to your own Music Assistant and Home Assistant.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FREE + TRY IT ================= -->
+  <section class="wrap" id="try" aria-labelledby="free-h">
+    <div class="free">
+      <div class="eyebrow" style="color:var(--green)">Free. Properly free.</div>
+      <h2 id="free-h">No subscription, no premium version, no catch</h2>
+      <p class="lede">MASS is free, open-source software. There's no paid tier, no account and no time limit, and the code is all on GitHub for anyone to see and improve.</p>
+
+      <div class="cols">
+        <div class="step">
+          <div class="n">Today · on your computer</div>
+          <h3>Try it now, no Pi or touch screen needed</h3>
+          <p>MASS runs on any Windows, Mac or Linux computer in Chrome or Edge, and the step-by-step guide takes about ten minutes.</p>
+          <ul>
+            <li>Start with the built-in demo library, no Music Assistant needed.</li>
+            <li>Then connect your own Music Assistant to see your library and play it on your own speakers.</li>
+          </ul>
+        </div>
+        <div class="step">
+          <div class="n">When you're ready · on the display</div>
+          <h3>Put it on a Raspberry Pi bar display</h3>
+          <p>The same MASS goes on a Raspberry Pi 5 with a 2560 × 720 touch display. One installer sets the Pi up to start MASS full screen, with real touch and screen sleep.</p>
+          <ul>
+            <li>Then just scan the QR code and set it up from your phone.</li>
+            <li>Add a sound card and the Pi can play the music itself, too.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="same">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+        <span><b>Trying it on your PC isn't a cut-down demo.</b> It's the full MASS, and it stays free when you install it on the Pi. Nothing to unlock and nothing to pay, today or later.</span>
+      </div>
+
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/MrEcosse/MASS/blob/main/docs/guide/try-on-a-pc.md">Try MASS on your PC</a>
+        <a class="btn ghost" href="https://github.com/MrEcosse/MASS/blob/main/docs/guide/pi-setup.md">Set up a Pi display</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHAT YOU NEED ================= -->
+  <section class="wrap" aria-labelledby="need-h">
+    <div class="eyebrow">For the full experience</div>
+    <h2 id="need-h">What you'll need</h2>
+    <div class="needs">
+      <div class="need">
+        <div class="tag">Required</div>
+        <h3>Music Assistant</h3>
+        <p>Running on your network, for example as the Home Assistant add-on. MASS shows its library.</p>
+      </div>
+      <div class="need">
+        <div class="tag">For the display</div>
+        <h3>Raspberry Pi 5</h3>
+        <p>With its official power supply and a 32 GB microSD card.</p>
+      </div>
+      <div class="need">
+        <div class="tag">For the display</div>
+        <h3>A bar touch display</h3>
+        <p>2560 × 720, connected by HDMI for the picture and USB for touch.</p>
+      </div>
+      <div class="need">
+        <div class="tag opt">Optional</div>
+        <h3>Home Assistant &amp; a DAC</h3>
+        <p>Home Assistant for the Room page or an IR amp; a DAC HAT or USB DAC so the Pi plays music itself.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL CTA ================= -->
+  <section class="wrap final" aria-labelledby="final-h">
+    <h2 id="final-h">Everything else is on GitHub</h2>
+    <p class="lede">Full details of every section, downloads, step-by-step installation for the PC and the Pi, and what's new in each version.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/MrEcosse/MASS">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Visit MASS on GitHub
+      </a>
+    </div>
+    <div class="status-note"><span class="dot" aria-hidden="true"></span>Public preview (version 0.5), in daily use on a Raspberry Pi 5, on the way to 1.0</div>
+
+    <div class="small">
+      <p>MASS is an independent project by Beyond the Veg. It is not affiliated with, endorsed by or supported by Music Assistant, Home Assistant or the Open Home Foundation, and it is not an official add-on. Please bring questions about MASS to its <a href="https://github.com/MrEcosse/MASS/issues">GitHub issues</a>.</p>
+      <p>MASS is licensed under the GNU AGPL 3.0. Music Assistant, Home Assistant, Raspberry Pi, Spotify and other names are trademarks of their owners, used only to say what MASS works with. Pictures and video show MASS's demo library: made-up artists and covers drawn by MASS.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; <span id="yr">2026</span> <a href="../">Beyond the Veg</a> &middot; Growing smarter homes &middot; <a href="https://github.com/MrEcosse">GitHub</a>
+</footer>
+
+<script>
+(function () {
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var S = {
+    albums:     { w: 'CDs on a shelf',            h: 'Albums',     p: "Your albums as CD spines, local and streaming together. Tap one and it swings out to show its cover and tracks. A colour bar on each spine tells you which services it's on and its audio quality." },
+    playlists:  { w: 'Cassettes and an 80s tape deck', h: 'Playlists', p: "Your playlists as cassettes beside a silver tape deck: hand-written home-made tapes for your own, printed shop-bought ones for a service's. The tape goes in, the reels turn and the VU meters move." },
+    podcasts:   { w: 'Magazines on a newsstand',  h: 'Podcasts',   p: "Your podcasts as magazines on a newsstand rack, with episodes newest first and buttons to skip back 15 seconds or forward 30." },
+    audiobooks: { w: 'Paperbacks',                h: 'Audiobooks', p: "Your audiobooks as paperbacks that open to their chapters and carry on from where you left off." },
+    radio:      { w: 'A valve radio',             h: 'Radio',      p: "Your radio stations on the glowing dial of a valve radio. Turn the dial to tune in, or press a preset key." }
+  };
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panel = document.getElementById('panel'), pv = document.getElementById('pv');
+  var pw = document.getElementById('pw'), ph = document.getElementById('ph'), pp = document.getElementById('pp');
+  var panelVisible = false;
+
+  function play(v) { if (!reduce) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+
+  function select(tab, focus) {
+    var k = tab.getAttribute('data-k');
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panel.setAttribute('aria-labelledby', tab.id);
+    pw.textContent = S[k].w; ph.textContent = S[k].h; pp.textContent = S[k].p;
+    pv.poster = 'media/' + k + '.jpg';
+    pv.src = 'media/' + k + '.mp4';
+    if (panelVisible) play(pv);
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t, false); });
+    t.addEventListener('keydown', function (e) {
+      var j = null;
+      if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') j = 0;
+      if (e.key === 'End') j = tabs.length - 1;
+      if (j !== null) { e.preventDefault(); select(tabs[j], true); }
+    });
+  });
+
+  // Play videos only while they're on screen (saves data on phones).
+  var vids = Array.prototype.slice.call(document.querySelectorAll('video'));
+  if (reduce) { vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }); return; }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var v = en.target;
+        if (v === pv) panelVisible = en.isIntersecting;
+        if (en.isIntersecting) play(v); else v.pause();
+      });
+    }, { threshold: 0.35 });
+    vids.forEach(function (v) { io.observe(v); });
+  } else {
+    vids.forEach(play); panelVisible = true;
+  }
+})();
+</script>
+</body>
+</html>
