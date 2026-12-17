@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beyond the Veg — Growing smarter homes</title>
-<meta name="description" content="Beyond the Veg: free, open-source projects for Home Assistant. MASS and WHARP are coming soon.">
+<meta name="description" content="Beyond the Veg: free, open-source projects for Home Assistant. MASS, WHARP and CHAOS are on the way.">
 <meta name="theme-color" content="#0d1115">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta property="og:title" content="Beyond the Veg — Growing smarter homes">
-<meta property="og:description" content="Free, open-source projects for Home Assistant. MASS and WHARP are coming soon.">
+<meta property="og:description" content="Free, open-source projects for Home Assistant. MASS, WHARP and CHAOS are on the way.">
 <meta property="og:image" content="https://beyondtheveg.co.uk/assets/mass-teaser-poster.jpg">
 <style>
   :root {
@@ -73,10 +73,15 @@
     width: 100%;
     max-width: 960px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
     text-align: left;
     opacity: 0; animation: fade .9s ease-out 4s forwards;
+  }
+  .card--centred { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
+  @media (max-width: 680px) {
+    .projects { grid-template-columns: 1fr; }
+    .card--centred { width: 100%; }
   }
   .card {
     border: 1px solid var(--line);
@@ -129,7 +134,7 @@
   <section class="projects" aria-label="Projects in the works">
     <article class="card">
       <div class="media">
-        <video src="assets/mass-teaser.mp4" poster="assets/mass-teaser-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="MASS teaser animation"></video>
+        <img src="assets/mass-animated.svg" width="745" height="255" alt="MASS logo: a shelf of album spines with one pulled out and playing">
       </div>
       <div class="body">
         <div class="label">Music Assistant Shelf Selector</div>
@@ -146,7 +151,18 @@
         <div class="label">Wireless Home Assistant Remote Project</div>
         <h2>WHARP</h2>
         <p>Turn an off-the-shelf wireless remote into an activity-based controller for your whole AV setup.</p>
-        <span class="status">In the works</span>
+        <span class="status">Harvest soon</span>
+      </div>
+    </article>
+    <article class="card card--centred">
+      <div class="media">
+        <img src="assets/chaos-animated.svg" width="745" height="255" alt="CHAOS logo: a house with its windows lighting up in turn, and a seedling sprouting from the roof">
+      </div>
+      <div class="body">
+        <div class="label">Cognitive Home Assistant Occupancy Simulation</div>
+        <h2>CHAOS</h2>
+        <p>Keeps your home looking lived-in while you're away, with lights that follow how your household really lives rather than a simple timer.</p>
+        <span class="status">Germinated</span>
       </div>
     </article>
   </section>
