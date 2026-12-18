@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Beyond the Veg — from Extra Vegetables to Home Assistant</title>
+<meta name="description" content="Beyond the Veg is a new start from a co-founder of Extra Vegetables, the Control4 driver pioneers. Free, open-source Home Assistant projects that solve real problems, are easy to install and use, and are fully tested before release.">
+<meta name="keywords" content="Beyond the Veg, Extra Vegetables, Control4, Home Assistant, Music Assistant, smart home, home automation, open source, MASS, WHARP, CHAOS">
+<meta name="author" content="Beyond the Veg">
+<link rel="canonical" href="https://beyondtheveg.co.uk/about/">
+<meta name="theme-color" content="#0d1115">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beyond the Veg">
+<meta property="og:url" content="https://beyondtheveg.co.uk/about/">
+<meta property="og:title" content="About Beyond the Veg">
+<meta property="og:description" content="From Control4 driver pioneers Extra Vegetables to free, open-source projects for Home Assistant.">
+<meta property="og:image" content="https://beyondtheveg.co.uk/assets/beyond-the-veg-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beyondtheveg.co.uk/assets/beyond-the-veg-share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "name": "About Beyond the Veg",
+  "url": "https://beyondtheveg.co.uk/about/",
+  "inLanguage": "en-GB",
+  "about": {
+    "@type": "Organization",
+    "@id": "https://beyondtheveg.co.uk/#org",
+    "name": "Beyond the Veg",
+    "slogan": "Growing smarter homes",
+    "url": "https://beyondtheveg.co.uk/",
+    "logo": "https://beyondtheveg.co.uk/assets/beyond-the-veg-roundel-512.png",
+    "sameAs": ["https://github.com/MrEcosse"]
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #0d1115;
+    --panel: #121820;
+    --ink: #eef2f3;
+    --body: #c9d5dc;
+    --muted: #9fb4c3;
+    --line: rgba(159, 180, 195, 0.16);
+    --teal: #00d8fa;
+    --green: #38f178;
+    --amber: #fca408;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background:
+      radial-gradient(1000px 520px at 50% -8%, rgba(0, 216, 250, 0.08), transparent 60%),
+      radial-gradient(900px 480px at 50% 112%, rgba(251, 128, 17, 0.07), transparent 60%),
+      var(--bg);
+    min-height: 100%;
+  }
+  body {
+    color: var(--ink);
+    font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  main { flex: 1; }
+  a { color: inherit; }
+  .wrap { width: min(860px, 100% - 32px); margin-inline: auto; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .top a { text-decoration: none; }
+  .top .home { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .top .home img { height: 34px; width: auto; }
+  .top .links { display: flex; gap: 20px; font-size: .85rem; font-weight: 700; }
+  .top .links a { border-bottom: 1px solid var(--line); }
+  .top .links a:hover, .top .links a:focus-visible { border-color: var(--teal); }
+
+  .hero { text-align: center; padding: clamp(28px, 6vw, 56px) 0 0; }
+  .hero img { width: min(520px, 90%); height: auto; margin-inline: auto; display: block; }
+  .eyebrow { margin-top: 28px; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin-top: 8px; font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 800; line-height: 1.15; }
+
+  .story { margin-top: clamp(32px, 5vw, 48px); }
+  .story p { color: var(--body); font-size: clamp(1rem, 2vw, 1.1rem); }
+  .story p + p { margin-top: 16px; }
+  .story .lead { color: var(--ink); font-size: clamp(1.1rem, 2.4vw, 1.3rem); font-weight: 600; }
+  .story strong { color: var(--ink); }
+
+  h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 800; line-height: 1.2; }
+  section { padding-top: clamp(44px, 7vw, 72px); }
+  section > p { margin-top: 12px; color: var(--body); font-size: 1.02rem; }
+
+  .principles { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; list-style: none; }
+  .principles li { padding: 20px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.025); font-weight: 700; font-size: 1.02rem; line-height: 1.35; }
+  .principles .sq { display: block; width: 14px; height: 14px; margin-bottom: 14px; }
+
+  .claude { margin-top: 22px; display: flex; gap: 18px; align-items: flex-start; padding: 22px 24px; border-radius: 18px; border: 1px solid rgba(0,216,250,.25); background: linear-gradient(135deg, rgba(0,216,250,.07), rgba(56,241,120,.05)); }
+  .claude svg { flex: none; width: 34px; height: 34px; color: var(--teal); }
+  .claude p { color: var(--body); font-size: 1.02rem; }
+  .claude p b { color: var(--ink); }
+
+  .produce { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .produce > a, .produce > div { display: block; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.025); text-decoration: none; }
+  .produce a { transition: border-color .2s ease, transform .2s ease; }
+  .produce a:hover, .produce a:focus-visible { border-color: rgba(0,216,250,.45); transform: translateY(-2px); }
+  .produce img { width: 100%; height: auto; display: block; }
+  .produce .st { margin-top: 10px; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+  .produce .go { color: var(--teal); }
+
+  .cta { margin-top: 26px; display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 999px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #1fc45e, #04adc0); color: #05110b; box-shadow: 0 8px 28px rgba(4,173,192,.25); transition: transform .2s ease; }
+  .cta:hover { transform: translateY(-2px); }
+  .cta svg { width: 18px; height: 18px; }
+  .fine { margin-top: 40px; color: var(--muted); font-size: .8rem; }
+
+  footer { margin-top: clamp(48px, 8vw, 80px); padding: 28px 16px 32px; text-align: center; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer a:hover { border-color: var(--teal); }
+
+  @media (max-width: 680px) {
+    .principles, .produce { grid-template-columns: 1fr; }
+    .top .home span { display: none; }
+    .claude { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) { .produce a, .cta { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Site">
+    <a class="home" href="../"><img src="../assets/favicon.svg" alt="" width="34" height="34"><span>Beyond the Veg</span></a>
+    <span class="links"><a href="../mass/">MASS</a><a href="https://github.com/MrEcosse">GitHub</a></span>
+  </nav>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <img src="../assets/beyond-the-veg-logo.svg" width="671" height="255" alt="Beyond the Veg — Growing smarter homes">
+    <div class="eyebrow">About</div>
+    <h1>Ten years on, beyond the veg</h1>
+  </header>
+
+  <div class="story">
+    <p class="lead">Beyond the Veg has been formed by one of the co-founders of <strong>Extra Vegetables</strong>.</p>
+    <p>Extra Vegetables were pioneers in creating integration drivers for the Control4 system, and made them available to professional dealers worldwide. Extra Vegetables was later acquired by Control4, and I continued to work for them for a couple of years.</p>
+    <p>Now, ten years later, the smart home industry has changed beyond recognition. The innovation and boundary-pushing is centred on <strong>Home Assistant</strong>, with a team of thousands of developers across the globe that a commercial home control company could only dream of. I'm happy to be just a small drop in this ocean.</p>
+  </div>
+
+  <section aria-labelledby="h-true">
+    <h2 id="h-true">Staying true to what started it</h2>
+    <p>With development moving this fast, I wanted to stay true to what excited me about this field over 25 years ago:</p>
+    <ul class="principles">
+      <li><span class="sq" style="background:#FB8011" aria-hidden="true"></span>Provide solutions to real problems.</li>
+      <li><span class="sq" style="background:#FCA408" aria-hidden="true"></span>Make them easy to install, and easy for anyone to use.</li>
+      <li><span class="sq" style="background:#38F178" aria-hidden="true"></span>Fully test them before release.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-claude">
+    <h2 id="h-claude">Built alongside Claude</h2>
+    <div class="claude">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-3 3 3 3"/><path d="m16 9 3 3-3 3"/><path d="m13.5 6-3 12"/></svg>
+      <p>I'm happy to work alongside <b>Claude</b> for the development (it writes better code than me). That lets me concentrate on the concepts, the design and the flow.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-produce">
+    <h2 id="h-produce">The produce</h2>
+    <p>Everything from Beyond the Veg is free and open source.</p>
+    <div class="produce">
+      <a href="../mass/">
+        <img src="../assets/mass-animated.svg" width="745" height="255" alt="MASS — Music Assistant Shelf Selector">
+        <div class="st">Out now <span class="go" aria-hidden="true">&rarr;</span></div>
+      </a>
+      <div>
+        <img src="../assets/wharp-animated.svg" width="745" height="255" alt="WHARP — Wireless Home Assistant Remote Project">
+        <div class="st">Harvest soon</div>
+      </div>
+      <div>
+        <img src="../assets/chaos-animated.svg" width="745" height="255" alt="CHAOS — Cognitive Home Assistant Occupancy Simulation">
+        <div class="st">Germinated</div>
+      </div>
+    </div>
+    <a class="cta" href="https://github.com/MrEcosse">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      Beyond the Veg on GitHub
+    </a>
+    <p class="fine">Beyond the Veg is independent, and not affiliated with or endorsed by Control4, Home Assistant, Music Assistant or Anthropic. Their names are trademarks of their owners.</p>
+  </section>
+</main>
+
+<footer>
+  &copy; <span id="yr">2026</span> <a href="../">Beyond the Veg</a> &middot; Growing smarter homes &middot; <a href="https://github.com/MrEcosse">GitHub</a>
+</footer>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>

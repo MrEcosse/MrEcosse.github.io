@@ -3,15 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MASS — Music Assistant Shelf Selector · Beyond the Veg</title>
-<meta name="description" content="MASS turns a long touch screen into a shelf of your music: local and streaming albums, playlists, podcasts, audiobooks and radio, for Music Assistant. Free and open source.">
-<!-- Preview page: not linked from the home page yet. Remove this line at launch so search engines can find it. -->
-<meta name="robots" content="noindex">
+<title>MASS — Music Assistant Shelf Selector: free touch-screen music library for Raspberry Pi</title>
+<meta name="description" content="MASS is a free, open-source touch-screen front end for Music Assistant. Your albums, playlists, podcasts, audiobooks and internet radio appear as CDs, cassettes, magazines, paperbacks and a valve radio on a Raspberry Pi bar display. Try it on your PC today.">
+<meta name="keywords" content="MASS, Music Assistant Shelf Selector, Music Assistant, Home Assistant, Raspberry Pi, Raspberry Pi 5, touch screen, touchscreen, bar display, 2560x720, kiosk, music player, now playing, podcasts, audiobooks, internet radio, self-hosted, skeuomorphic, smart home, home automation, open source, free">
+<meta name="author" content="Beyond the Veg">
+<link rel="canonical" href="https://beyondtheveg.co.uk/mass/">
 <meta name="theme-color" content="#0d1115">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beyond the Veg">
+<meta property="og:url" content="https://beyondtheveg.co.uk/mass/">
 <meta property="og:title" content="MASS — your music on a shelf">
 <meta property="og:description" content="A free, open-source shelf for your Music Assistant library: albums, playlists, podcasts, audiobooks and radio, on a Raspberry Pi touch display.">
 <meta property="og:image" content="https://beyondtheveg.co.uk/mass/media/albums-photo.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="615">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beyondtheveg.co.uk/mass/media/albums-photo.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "MASS",
+  "alternateName": "Music Assistant Shelf Selector",
+  "description": "A touch-screen front end for Music Assistant that shows your library as things on a shelf: albums as CD spines, playlists as cassettes in an 80s tape deck, podcasts as magazines, audiobooks as paperbacks and radio stations on a valve radio. Built for a Raspberry Pi 5 with a 2560x720 bar touch display.",
+  "url": "https://beyondtheveg.co.uk/mass/",
+  "image": "https://beyondtheveg.co.uk/mass/media/albums-photo.jpg",
+  "screenshot": "https://beyondtheveg.co.uk/mass/media/albums.jpg",
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Music player front end",
+  "operatingSystem": "Raspberry Pi OS, Windows, macOS, Linux",
+  "softwareVersion": "1.0",
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+  "codeRepository": "https://github.com/MrEcosse/MASS",
+  "downloadUrl": "https://github.com/MrEcosse/MASS",
+  "keywords": "Music Assistant, Home Assistant, Raspberry Pi, touch screen, kiosk, music player, now playing, podcasts, audiobooks, internet radio, self-hosted, skeuomorphic, smart home, home automation",
+  "author": { "@type": "Organization", "name": "Beyond the Veg", "url": "https://beyondtheveg.co.uk/" },
+  "publisher": { "@type": "Organization", "name": "Beyond the Veg", "url": "https://beyondtheveg.co.uk/" }
+}
+</script>
 <style>
   :root {
     --bg: #0d1115;
@@ -53,6 +85,7 @@
   .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
   .top a.home { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); font-size: .85rem; font-weight: 600; }
   .top a.home img { height: 34px; width: auto; }
+  .top .links { display: flex; gap: 20px; }
   .top .gh { font-size: .85rem; font-weight: 700; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); }
   .top .gh:hover { border-color: var(--teal); }
 
@@ -94,6 +127,9 @@
   .idea .points li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); color: var(--body); font-size: .95rem; }
   .idea .points b { color: var(--ink); }
   .sq { flex: none; width: 12px; height: 12px; margin-top: 6px; }
+
+  .real { margin-top: clamp(32px, 5vw, 52px); }
+  .real video { width: 100%; height: auto; aspect-ratio: 1100 / 460; object-fit: cover; border-radius: clamp(12px, 1.8vw, 20px); background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.5); }
 
   /* ---------- Section showcase ---------- */
   .tabs { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 14px; background: #0a0e12; border: 1px solid var(--line); width: fit-content; }
@@ -191,7 +227,7 @@
 <div class="wrap">
   <nav class="top" aria-label="Site">
     <a class="home" href="../"><img src="../assets/favicon.svg" alt="" width="34" height="34"><span>Beyond the Veg</span></a>
-    <a class="gh" href="https://github.com/MrEcosse/MASS">MASS on GitHub</a>
+    <span class="links"><a class="gh" href="../about/">About</a><a class="gh" href="https://github.com/MrEcosse/MASS">MASS on GitHub</a></span>
   </nav>
 </div>
 
@@ -237,6 +273,10 @@
         <li><span class="sq" style="background:#19DB66"></span><span><b>Not a search box.</b> Discovering music is your music app's job. MASS is for enjoying what you've already chosen.</span></li>
       </ul>
     </div>
+    <figure class="real">
+      <video src="media/albums-real.mp4" poster="media/albums-real.jpg" muted loop playsinline preload="none" aria-label="Real footage: a finger runs along the CD shelf on the bar display, picks out an album, and plays it"></video>
+      <figcaption class="caption">Real footage: browsing the CD shelf on the display, taking out an album and pressing play.</figcaption>
+    </figure>
   </section>
 
   <!-- ================= SECTIONS ================= -->
@@ -419,7 +459,7 @@
 </main>
 
 <footer>
-  &copy; <span id="yr">2026</span> <a href="../">Beyond the Veg</a> &middot; Growing smarter homes &middot; <a href="https://github.com/MrEcosse">GitHub</a>
+  &copy; <span id="yr">2026</span> <a href="../">Beyond the Veg</a> &middot; Growing smarter homes &middot; <a href="../about/">About</a> &middot; <a href="https://github.com/MrEcosse">GitHub</a>
 </footer>
 
 <script>
