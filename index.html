@@ -3,13 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beyond the Veg — Growing smarter homes</title>
-<meta name="description" content="Beyond the Veg: free, open-source projects for Home Assistant. MASS, WHARP and CHAOS are on the way.">
+<title>Beyond the Veg — Free, open-source Home Assistant &amp; Music Assistant projects</title>
+<meta name="description" content="Beyond the Veg grows free, open-source projects for Home Assistant and Music Assistant. MASS is out now: your music library as a touch-screen shelf on a Raspberry Pi bar display. WHARP and CHAOS are on the way.">
+<meta name="keywords" content="Home Assistant, Music Assistant, MASS, Music Assistant Shelf Selector, Raspberry Pi, touch screen, bar display, smart home, home automation, self-hosted, open source, WHARP, CHAOS, Beyond the Veg">
+<meta name="author" content="Beyond the Veg">
+<link rel="canonical" href="https://beyondtheveg.co.uk/">
 <meta name="theme-color" content="#0d1115">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beyond the Veg">
+<meta property="og:url" content="https://beyondtheveg.co.uk/">
 <meta property="og:title" content="Beyond the Veg — Growing smarter homes">
-<meta property="og:description" content="Free, open-source projects for Home Assistant. MASS, WHARP and CHAOS are on the way.">
-<meta property="og:image" content="https://beyondtheveg.co.uk/assets/mass-teaser-poster.jpg">
+<meta property="og:description" content="Free, open-source projects for Home Assistant and Music Assistant. MASS is out now; WHARP and CHAOS are on the way.">
+<meta property="og:image" content="https://beyondtheveg.co.uk/assets/beyond-the-veg-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beyondtheveg.co.uk/assets/beyond-the-veg-share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondtheveg.co.uk/#org",
+      "name": "Beyond the Veg",
+      "slogan": "Growing smarter homes",
+      "url": "https://beyondtheveg.co.uk/",
+      "logo": "https://beyondtheveg.co.uk/assets/beyond-the-veg-roundel-512.png",
+      "sameAs": ["https://github.com/MrEcosse"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondtheveg.co.uk/#site",
+      "name": "Beyond the Veg",
+      "url": "https://beyondtheveg.co.uk/",
+      "publisher": { "@id": "https://beyondtheveg.co.uk/#org" },
+      "inLanguage": "en-GB"
+    }
+  ]
+}
+</script>
 <style>
   :root {
     --bg: #0d1115;
@@ -54,7 +88,12 @@
     max-width: 40ch;
     opacity: 0; animation: fade .8s ease-out 3.6s forwards;
   }
+  .topnav { position: absolute; top: 0; right: 0; padding: 18px 22px; display: flex; gap: 22px; font-size: .88rem; font-weight: 700; }
+  .topnav a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+  .topnav a:hover, .topnav a:focus-visible { color: var(--ink); border-color: var(--teal); }
   .soon {
+    color: var(--ink); text-decoration: none;
+    transition: border-color .2s ease, transform .2s ease;
     margin-top: 26px;
     display: inline-flex; align-items: center; gap: 10px;
     padding: 9px 18px;
@@ -63,7 +102,9 @@
     font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem;
     opacity: 0; animation: fade .8s ease-out 3.8s forwards;
   }
-  .soon .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: beacon 2s ease-out infinite; }
+  .soon:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .soon .arrow { color: var(--teal); }
+  .soon .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: beacon 2s ease-out infinite; }
   @keyframes beacon { 0% { box-shadow: 0 0 0 0 rgba(56,241,120,.6); } 100% { box-shadow: 0 0 0 12px rgba(56,241,120,0); } }
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -104,6 +145,9 @@
   .label { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card h2 { margin-top: 4px; font-size: 1.35rem; font-weight: 800; letter-spacing: .02em; }
   .card p { margin-top: 8px; font-size: .95rem; color: #c9d5dc; }
+  a.card { color: inherit; text-decoration: none; }
+  a.card:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .more { display: block; margin-top: 10px; font-size: .9rem; font-weight: 700; color: var(--teal); }
   .status { margin-top: 14px; display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
 
   footer {
@@ -123,16 +167,17 @@
 </style>
 </head>
 <body>
+<nav class="topnav" aria-label="Site"><a href="mass/">MASS</a><a href="about/">About</a><a href="https://github.com/MrEcosse">GitHub</a></nav>
 <main>
   <h1>
     <img class="hero-logo" src="assets/beyond-the-veg-animated.svg" width="671" height="255" alt="Beyond the Veg — Growing smarter homes">
   </h1>
 
   <p class="intro">Free, open-source projects that make Home Assistant feel at home in the living room.</p>
-  <div class="soon" role="status"><span class="dot" aria-hidden="true"></span>Coming soon</div>
+  <a class="soon" href="mass/"><span class="dot" aria-hidden="true"></span>Out now: MASS <span class="arrow" aria-hidden="true">&rarr;</span></a>
 
-  <section class="projects" aria-label="Projects in the works">
-    <article class="card card--centred">
+  <section class="projects" aria-label="Projects">
+    <a class="card card--centred card--link" href="mass/">
       <div class="media">
         <img src="assets/mass-animated.svg" width="745" height="255" alt="MASS logo: a shelf of album spines with one pulled out and playing">
       </div>
@@ -140,9 +185,10 @@
         <div class="label">Music Assistant Shelf Selector</div>
         <h2>MASS</h2>
         <p>Your local and streaming music, podcasts, audiobooks and radio, all on one shelf. Tap one to pull it out, then press play.</p>
-        <span class="status">In the works</span>
+        <span class="status">Freshly harvested · Free · Available now</span>
+        <span class="more">Find out more <span aria-hidden="true">&rarr;</span></span>
       </div>
-    </article>
+    </a>
     <article class="card">
       <div class="media">
         <img src="assets/wharp-animated.svg" width="745" height="255" alt="WHARP logo: a remote sending signals into a house">
@@ -168,7 +214,7 @@
   </section>
 </main>
 <footer>
-  &copy; <span id="yr">2026</span> Beyond the Veg &middot; <a href="https://github.com/MrEcosse">GitHub</a>
+  &copy; <span id="yr">2026</span> Beyond the Veg &middot; <a href="about/">About</a> &middot; <a href="https://github.com/MrEcosse">GitHub</a>
 </footer>
 <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
 </body>
