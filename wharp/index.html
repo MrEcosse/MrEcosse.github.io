@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<!-- Build: 2026-12-30 15:43 -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Preview page: not linked from the home page yet. Remove these two lines at launch so search engines can find it. -->
+<meta name="robots" content="noindex">
+<title>WHARP — a real handheld universal remote for Home Assistant, free and open source</title>
+<meta name="description" content="WHARP is a free, open-source, activity-based universal remote for Home Assistant. It turns an inexpensive, ready-made Air Mouse remote into one remote for your whole AV system, from around $25 including the receiver. Dashboards, wall panels and voice work too.">
+<meta name="keywords" content="WHARP, Wireless Home Assistant Remote Project, Home Assistant, universal remote, activity-based remote, Logitech Harmony alternative, Air Mouse, ESP32-S3, ESPHome, home cinema, AV control, infrared, dashboard cards, Tessera, smart home, home automation, open source, free">
+<meta name="author" content="Beyond the Veg">
+<link rel="canonical" href="https://beyondtheveg.co.uk/wharp/">
+<meta name="theme-color" content="#0d1115">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beyond the Veg">
+<meta property="og:url" content="https://beyondtheveg.co.uk/wharp/">
+<meta property="og:title" content="WHARP — a real remote for Home Assistant">
+<meta property="og:description" content="A free, open-source universal remote for Home Assistant, using inexpensive, ready-made handheld remotes.">
+<meta property="og:image" content="https://beyondtheveg.co.uk/wharp/media/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beyondtheveg.co.uk/wharp/media/share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "WHARP",
+  "alternateName": "Wireless Home Assistant Remote Project",
+  "description": "WHARP is a free, open-source, activity-based universal remote for Home Assistant. It turns an inexpensive, ready-made Air Mouse remote into one remote for your whole AV system, from around $25 including the receiver. Dashboards, wall panels and voice work too.",
+  "url": "https://beyondtheveg.co.uk/wharp/",
+  "image": "https://beyondtheveg.co.uk/wharp/media/share.jpg",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Universal remote control",
+  "operatingSystem": "Home Assistant",
+  "softwareVersion": "1.0",
+  "license": "https://opensource.org/license/mit",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "GBP"
+  },
+  "codeRepository": "https://github.com/MrEcosse/WHARP",
+  "downloadUrl": "https://github.com/MrEcosse/WHARP",
+  "keywords": "WHARP, Wireless Home Assistant Remote Project, Home Assistant, universal remote, activity-based remote, Logitech Harmony alternative, Air Mouse, ESP32-S3, ESPHome, home cinema, AV control, infrared, dashboard cards, Tessera, smart home, home automation, open source, free",
+  "author": {
+    "@type": "Organization",
+    "name": "Beyond the Veg",
+    "url": "https://beyondtheveg.co.uk/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Beyond the Veg",
+    "url": "https://beyondtheveg.co.uk/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #0d1115;
+    --panel: #121820;
+    --ink: #eef2f3;
+    --body: #c9d5dc;
+    --muted: #9fb4c3;
+    --line: rgba(159, 180, 195, 0.16);
+    --teal: #00d8fa;
+    --green: #38f178;
+    --carrot: #fb8011;
+    --amber: #fca408;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background:
+      radial-gradient(1100px 560px at 50% -10%, rgba(0, 216, 250, 0.08), transparent 60%),
+      var(--bg);
+    scroll-behavior: smooth;
+  }
+  body {
+    color: var(--ink);
+    font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  img, video { display: block; max-width: 100%; }
+  .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+  section { padding: clamp(56px, 9vw, 104px) 0 0; }
+  .eyebrow { font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1, h2, h3 { line-height: 1.15; letter-spacing: -.005em; }
+  h2 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; margin-top: 8px; }
+  h3 { font-size: 1.12rem; font-weight: 800; }
+  .lede { margin-top: 14px; color: var(--body); font-size: clamp(1rem, 2vw, 1.12rem); max-width: 62ch; }
+
+  /* ---------- Top bar ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .top a.home { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .top a.home img { height: 34px; width: auto; }
+  .top .links { display: flex; gap: 20px; }
+  .top .gh { font-size: .85rem; font-weight: 700; text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .top .gh:hover { border-color: var(--teal); }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding-top: clamp(24px, 5vw, 48px); }
+  .hero .logo { width: min(560px, 92%); height: auto; margin-inline: auto; }
+  .hero h1 { margin-top: 18px; font-size: clamp(1.9rem, 5vw, 3.3rem); font-weight: 800; }
+  .hero h1 .hl { background: linear-gradient(90deg, var(--amber), var(--green) 55%, var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .lede { margin-inline: auto; text-align: center; }
+  .chips { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .chip { font-size: .78rem; font-weight: 700; letter-spacing: .04em; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); color: var(--body); background: rgba(255,255,255,.03); }
+  .chip.is-free { border-color: rgba(56,241,120,.45); color: var(--green); }
+  .ctas { margin-top: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 999px; font-weight: 800; font-size: .95rem; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .btn.primary { background: linear-gradient(90deg, #1fc45e, #04adc0); color: #05110b; box-shadow: 0 8px 28px rgba(4, 173, 192, .25); }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 34px rgba(4, 173, 192, .35); }
+  .btn.ghost { border: 1px solid rgba(0, 216, 250, .4); color: var(--ink); }
+  .btn.ghost:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .btn svg { width: 18px; height: 18px; }
+
+  .photo { margin: clamp(36px, 6vw, 60px) auto 0; }
+  .photo img { width: 100%; height: auto; border-radius: clamp(12px, 1.8vw, 20px); box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.55); }
+  .caption { margin-top: 12px; text-align: center; color: var(--muted); font-size: .82rem; }
+
+  /* ---------- Shelf idea ---------- */
+  .idea { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .idea p + p { margin-top: 12px; }
+  .idea .points { list-style: none; display: grid; gap: 12px; }
+  .idea .points li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); color: var(--body); font-size: .95rem; }
+  .idea .points b { color: var(--ink); }
+  .sq { flex: none; width: 12px; height: 12px; margin-top: 6px; }
+
+  /* ---------- Section showcase ---------- */
+  .tabs { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 14px; background: #0a0e12; border: 1px solid var(--line); width: fit-content; }
+  .tab { appearance: none; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 9px 14px; border-radius: 9px; cursor: pointer; transition: color .2s, background .2s; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-pressed="true"] { background: #1c2530; color: var(--ink); box-shadow: inset 0 -2px 0 var(--amber); }
+  .tab:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  /* ---------- Live demo ---------- */
+  .demo { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px clamp(24px, 5vw, 64px); }
+  .remote { grid-row: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 8px; min-height: 632px; filter: drop-shadow(0 24px 48px rgba(0,0,0,.5)); }
+  .remote > .lede, .remote > noscript { grid-column: 1 / -1; }
+  .steps { list-style: none; display: grid; gap: 12px; }
+  .steps li { display: grid; gap: 2px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); }
+  .steps .t::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; background: var(--carrot); }
+  .steps li:nth-child(2) .t::before { background: var(--amber); }
+  .steps li:nth-child(3) .t::before { background: var(--green); }
+  .steps.ignored li:nth-child(3) .t::before { background: var(--muted); }
+  .steps .t { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .steps .v { font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+  .steps .d { color: var(--body); font-size: .95rem; min-height: 3.1em; }
+  .steps.go li { animation: passkey .5s ease-out backwards; }
+  .steps.go li:nth-child(2) { animation-delay: .09s; }
+  .steps.go li:nth-child(3) { animation-delay: .18s; }
+  @keyframes passkey { from { background: rgba(252, 164, 8, .2); } }
+  .devices { margin-top: 12px; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 12px; }
+  .devices li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: .92rem; font-weight: 600; }
+  .devices .s { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .devices .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .4; }
+  .devices .on { color: var(--ink); border-color: rgba(56,241,120,.3); }
+  .devices .on .dot { background: var(--green); opacity: 1; }
+
+  /* ---------- The remotes ---------- */
+  .four { margin-top: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card .media.tile { aspect-ratio: 560 / 680; background: #e2e9ee; }
+  .after { margin-top: 20px; font-weight: 700; }
+
+  /* ---------- How it works ---------- */
+  .how { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .how .points { margin-top: 24px; list-style: none; display: grid; gap: 12px; }
+  .how .points li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); color: var(--body); font-size: .95rem; }
+  .how .points b { color: var(--ink); }
+  .held { position: relative; }
+  .held .big { width: 100%; height: auto; border-radius: clamp(12px, 1.8vw, 20px); box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.55); }
+  .inset { position: absolute; right: 5%; bottom: 4%; width: 47%; }
+  .inset img { width: 100%; height: auto; border-radius: 12px; border: 3px solid var(--ink); box-shadow: 0 14px 34px rgba(0,0,0,.6); }
+  .inset span { display: block; margin-top: 8px; text-align: center; color: var(--body); font-size: .78rem; line-height: 1.35; }
+
+  /* ---------- Other remotes ---------- */
+  .duo.more { margin-top: 36px; }
+  .stack { display: grid; gap: 20px; align-content: start; }
+  .duo { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01)); }
+  .card .media { aspect-ratio: 32 / 9; background: #000; border-bottom: 1px solid var(--line); position: relative; }
+  .card .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card .body { padding: 18px 20px 20px; }
+  .card p { margin-top: 6px; color: var(--body); font-size: .95rem; }
+  .card .what { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  .card .media.photo43 { aspect-ratio: 4 / 3; }
+
+  /* ---------- Feature grid ---------- */
+  .grid { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feat { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.025); }
+  .feat .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(0,216,250,.08); color: var(--teal); }
+  .feat .ico svg { width: 20px; height: 20px; }
+  .feat h3 { margin-top: 14px; font-size: 1rem; }
+  .feat p { margin-top: 6px; color: var(--body); font-size: .92rem; }
+
+  /* ---------- Free + try it ---------- */
+  .free {
+    position: relative; overflow: hidden;
+    border-radius: 24px; border: 1px solid rgba(56,241,120,.28);
+    background:
+      radial-gradient(600px 260px at 0% 0%, rgba(56,241,120,.12), transparent 70%),
+      radial-gradient(600px 260px at 100% 100%, rgba(0,216,250,.10), transparent 70%),
+      var(--panel);
+    padding: clamp(28px, 5vw, 56px);
+  }
+  .free h2 { margin-top: 6px; }
+  .free .cols { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .step { padding: 22px; border-radius: 16px; background: rgba(0,0,0,.25); border: 1px solid var(--line); }
+  .step .n { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+  .step h3 { margin-top: 6px; }
+  .step p { margin-top: 8px; color: var(--body); font-size: .95rem; }
+  .step ul { margin-top: 10px; padding-left: 18px; color: var(--body); font-size: .93rem; }
+  .step li + li { margin-top: 4px; }
+  .same { margin-top: 22px; display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; border-radius: 14px; background: rgba(56,241,120,.08); border: 1px solid rgba(56,241,120,.28); color: var(--ink); font-size: .98rem; }
+  .same svg { flex: none; width: 22px; height: 22px; color: var(--green); margin-top: 1px; }
+  .free .ctas { justify-content: flex-start; }
+
+  /* ---------- Needs ---------- */
+  .needs { margin-top: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .need { padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.025); }
+  .need .tag { font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .need .tag.opt { color: var(--amber); }
+  .need h3 { margin-top: 6px; font-size: .98rem; }
+  .need p { margin-top: 6px; color: var(--body); font-size: .9rem; }
+
+  /* ---------- Final CTA ---------- */
+  .final { text-align: center; padding-bottom: clamp(40px, 7vw, 80px); }
+  .final .lede { margin-inline: auto; }
+  .status-note { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+  .status-note .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .small { margin-top: 44px; color: var(--muted); font-size: .8rem; max-width: 80ch; margin-inline: auto; }
+  .small p + p { margin-top: 8px; }
+
+  footer { padding: 28px 16px 32px; text-align: center; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer a:hover { border-color: var(--teal); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .needs, .four { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .idea, .duo, .free .cols { grid-template-columns: 1fr; }
+    .grid, .needs { grid-template-columns: 1fr; }
+    .how { grid-template-columns: 1fr; }
+    .demo { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
+    .remote { grid-row: 2; width: 100%; max-width: 400px; margin-inline: auto; }
+    /* On a phone the result stays in view, in one line, while the remote is used */
+    .flow { grid-row: 1; position: sticky; top: 8px; z-index: 2; background: var(--panel); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .steps li { padding: 10px; border: 0; border-radius: 0; align-content: start; min-height: 5em; }
+    .steps .t { font-size: .62rem; letter-spacing: .04em; white-space: nowrap; }
+    .steps .t::before { width: 7px; height: 7px; margin-right: 5px; }
+    .status-note { border-radius: 16px; text-align: left; }
+    .steps .v { font-size: .9rem; overflow-wrap: anywhere; }
+    .steps .d { display: none; }
+    .tabs { width: 100%; }
+    .tab { flex: 1 1 auto; padding: 9px 8px; letter-spacing: .08em; }
+    .top a.home span { display: none; }
+  }
+  @media (max-width: 480px) {
+    .four { gap: 12px; }
+    .four .body { padding: 14px; }
+    .four .what { font-size: .64rem; letter-spacing: .08em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn, .tab { transition: none; }
+    .steps.go li { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="top" aria-label="Site">
+    <a class="home" href="../"><img src="../assets/favicon.svg" alt="" width="34" height="34"><span>Beyond the Veg</span></a>
+    <span class="links"><a class="gh" href="../about/">About</a><a class="gh" href="https://github.com/MrEcosse/WHARP">WHARP on GitHub</a></span>
+  </nav>
+</div>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <header class="hero wrap">
+    <img class="logo" src="../assets/wharp-animated.svg" width="745" height="255" alt="WHARP — Wireless Home Assistant Remote Project">
+    <h1>Home Assistant, with a <span class="hl">real remote</span>.</h1>
+    <p class="lede">WHARP turns an inexpensive handheld remote into a universal remote for your whole AV system. Press one button to watch TV or listen to music, and the right equipment comes on. The same buttons then control whatever is playing.</p>
+    <div class="chips" aria-label="At a glance">
+      <span class="chip is-free">Free &amp; open source</span>
+      <span class="chip">For Home Assistant</span>
+      <span class="chip">Remote and receiver from around $25</span>
+      <span class="chip">Real buttons, no app to open</span>
+    </div>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/MrEcosse/WHARP">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Get WHARP on GitHub
+      </a>
+      <a class="btn ghost" href="#remotes">Choose a remote</a>
+    </div>
+
+    <figure class="photo">
+      <img src="media/remotes.jpg" fetchpriority="high" width="1600" height="860" alt="Five views of handheld Air Mouse remotes, one showing the keyboard on its back, with two of their small USB dongles">
+      <figcaption class="caption">Four remotes tested with WHARP. The MRSVI MX3 appears twice, to show the keyboard on its back.</figcaption>
+    </figure>
+  </header>
+
+  <!-- ================= THE IDEA ================= -->
+  <section class="wrap" aria-labelledby="idea-h">
+    <div class="idea">
+      <div>
+        <div class="eyebrow">Sometimes you just want a remote</div>
+        <h2 id="idea-h">Pick it up. Press play.</h2>
+        <p class="lede">To pause a film or turn the sound down, you shouldn't have to unlock your phone or walk to a panel on the wall. A remote in your hand, with buttons you can feel, is still the best tool for the job.</p>
+        <p class="lede">The trouble is finding a good one for Home Assistant. Many are expensive, tied to a closed system or need programming all over again in their own app. Build one yourself, and it often looks home-made. WHARP uses finished remotes you can buy today, for the price of a takeaway.</p>
+      </div>
+      <ul class="points">
+        <li><span class="sq" style="background:#FB8011"></span><span><b>Looks and feels finished.</b> A proper, ready-made remote that you'd be happy to leave on the coffee table.</span></li>
+        <li><span class="sq" style="background:#FCA408"></span><span><b>From around $25.</b> That's for the remote and its receiver together, so every room can have one.</span></li>
+        <li><span class="sq" style="background:#5CE128"></span><span><b>Program it once.</b> All the setup lives in Home Assistant. Swap the remote or change your TV, and the rest stays as it is.</span></li>
+        <li><span class="sq" style="background:#19DB66"></span><span><b>Open and local.</b> WHARP is open source and runs in your home, with no cloud service or account of its own.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= THE REMOTES ================= -->
+  <section class="wrap" id="remotes" aria-labelledby="remotes-h">
+    <div class="eyebrow">Tested with WHARP</div>
+    <h2 id="remotes-h">Choose the one that feels right</h2>
+    <p class="lede">They're sold as Air Mouse remotes, and there are dozens to choose from. These four are known to work, and many others should too.</p>
+    <div class="four">
+      <article class="card">
+        <div class="media tile"><img src="media/g23-pro.jpg" width="560" height="680" loading="lazy" alt="G23 Pro remote, with a number pad, D-pad and four coloured buttons"></div>
+        <div class="body">
+          <div class="what">Nice quality</div>
+          <h3>G23 Pro</h3>
+          <p>Has coloured buttons that work, and spare ones for your activities. Costs a little more, at around $18.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="media tile"><img src="media/g20s-pro.jpg" width="560" height="680" loading="lazy" alt="G20S Pro remote, with a large D-pad above a number pad, and its USB dongle"></div>
+        <div class="body">
+          <div class="what">Good all-rounder</div>
+          <h3>G20S Pro</h3>
+          <p>Easy in the hand, with a good D-pad. Choose the version without Bluetooth.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="media tile"><img src="media/mx3.jpg" width="560" height="680" loading="lazy" alt="MRSVI MX3 remote, front and back, with a full keyboard on the back"></div>
+        <div class="body">
+          <div class="what">Keyboard on the back</div>
+          <h3>MRSVI MX3</h3>
+          <p>Turn it over to type a search. It has spare buttons for starting activities, too.</p>
+        </div>
+      </article>
+      <article class="card">
+        <div class="media tile"><img src="media/no-name.jpg" width="560" height="680" loading="lazy" alt="Slim remote with a D-pad and only a few buttons, and its USB dongle"></div>
+        <div class="body">
+          <div class="what">Simple and slim</div>
+          <h3>The one with no name</h3>
+          <p>Feels nice in the hand, with just enough buttons for a simple system. Search by its picture to find one.</p>
+        </div>
+      </article>
+    </div>
+    <p class="after"><a href="https://github.com/MrEcosse/WHARP/blob/main/docs/remotes-known-to-work.md">Read the pros and cons of each remote</a></p>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="wrap" aria-labelledby="how-h">
+    <div class="how">
+      <figure class="held">
+        <img class="big" src="media/handheld.jpg" width="1000" height="1250" loading="lazy" alt="A handheld remote with its small USB dongle">
+        <div class="inset">
+          <img src="media/receiver.jpg" width="1200" height="900" loading="lazy" alt="The WHARP receiver in a small black case, with the remote's dongle plugged into a short lead">
+          <span>The receiver, in an optional case</span>
+        </div>
+      </figure>
+      <div>
+        <div class="eyebrow">How it works</div>
+        <h2 id="how-h">A simple remote with a clever home behind it</h2>
+        <ol class="points">
+          <li><span class="sq" style="background:#FB8011"></span><span><b>You press a button.</b> The remote talks to its own USB dongle, just as it was designed to. There's nothing to pair and no Wi-Fi to set up on the remote.</span></li>
+          <li><span class="sq" style="background:#FCA408"></span><span><b>The receiver passes it on.</b> The dongle plugs into a small ESP32 board, which you can tuck out of sight. It sends each key press to Home Assistant.</span></li>
+          <li><span class="sq" style="background:#5CE128"></span><span><b>Home Assistant does the thinking.</b> It knows whether you're watching TV or playing a record, and sends the key to the right device.</span></li>
+        </ol>
+        <p class="lede">If you miss your Logitech Harmony, this will feel familiar. Everything is based on activities, such as <em>Watch TV</em> or <em>Listen to Music</em>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURES ================= -->
+  <section class="wrap" aria-labelledby="feat-h">
+    <div class="eyebrow">The thoughtful bits</div>
+    <h2 id="feat-h">Made for the equipment you already have</h2>
+    <div class="grid">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>17 Device Mappers, and counting</h3>
+        <p>Ready-made for Fire TV, Apple TV, Roku, LG, Samsung, Sony, Sky, Sonos, WiiM and more. It's easy to add your own for anything else.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></div>
+        <h3>Volume that just works</h3>
+        <p>Send volume and mute straight to your amplifier, whatever is playing. Hold the key and it keeps going, as it should.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/></svg></div>
+        <h3>Sets the scene</h3>
+        <p>Starting an activity can set the lights and draw the curtains. Turning everything off can set the room back again.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.4a8 8 0 1 0 11.2 0"/></svg></div>
+        <h3>One press to start</h3>
+        <p>The power button starts your favourite activity, and turns everything off again. Give the spare buttons an activity each.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg></div>
+        <h3>Learns infrared, too</h3>
+        <p>Add a low-cost infrared board and learn the codes for as many devices as you need. There's an RF option for blinds and projector screens.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M12 20v-6"/></svg></div>
+        <h3>Room by room</h3>
+        <p>Give each room its own activities and remotes. A key pressed in the cinema never reaches the lounge.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THE BONUS ================= -->
+  <section class="wrap" id="demo" aria-labelledby="demo-h">
+    <div class="eyebrow">And a bonus</div>
+    <h2 id="demo-h">The same setup works on your screens</h2>
+    <p class="lede">Once your handheld remote is working, you can add others without programming anything twice. This is the WHARP dashboard remote for your phone or tablet, connected to a make-believe living room. Press play, change the activity, then press play again.</p>
+
+    <div class="tabs" role="group" aria-label="Remote finish">
+      <button class="tab" type="button" aria-pressed="true" data-finish="graphite">Graphite</button>
+      <button class="tab" type="button" aria-pressed="false" data-finish="silver">Silver</button>
+      <button class="tab" type="button" aria-pressed="false" data-finish="carrot">WHARP orange</button>
+    </div>
+
+    <div class="demo">
+      <div class="remote" id="remote" role="group" aria-label="Demonstration remote">
+        <noscript><p class="lede">The demonstration remote needs JavaScript.</p></noscript>
+      </div>
+      <div class="flow">
+        <ol class="steps" id="steps" aria-live="polite" aria-atomic="true">
+          <li><span class="t">You press</span><b class="v" id="f-key">Any key</b><span class="d" id="f-key-d">On any WHARP remote.</span></li>
+          <li><span class="t">Router checks</span><b class="v" id="f-act">Watch TV</b><span class="d" id="f-act-d">It looks up the activity that's running.</span></li>
+          <li><span class="t">It goes to</span><b class="v" id="f-dev">The right device</b><span class="d" id="f-dev-d">A Device Mapper turns the key into that device's own command.</span></li>
+        </ol>
+      </div>
+      <div class="room">
+        <h3>The living room</h3>
+        <ul class="devices" id="devices"></ul>
+      </div>
+    </div>
+
+    <div class="duo more">
+      <article class="card">
+        <div class="media photo43"><img src="media/wall-panel.jpg" width="1200" height="900" loading="lazy" alt="A Tessera touch panel showing activities, playback keys, a D-pad and numbers beside heating, curtains and lighting scenes"></div>
+        <div class="body">
+          <div class="what">On the wall or a table</div>
+          <h3>A Tessera touch panel</h3>
+          <p><a href="https://tessera-maxgramser.on-forge.com/">Tessera</a> turns inexpensive ESP32 touch screens into Home Assistant panels. Our <a href="https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls">AV controls plugin</a> puts your activities and playback beside the heating, curtains and lighting scenes.</p>
+        </div>
+      </article>
+      <div class="stack">
+        <article class="card">
+          <div class="media"><img src="media/mass-sources.jpg" width="1920" height="540" loading="lazy" alt="The MASS Sources page: a brass control panel with a button for each activity, volume, mute and a D-pad"></div>
+          <div class="body">
+            <div class="what">Beside your music</div>
+            <h3>A MASS display</h3>
+            <p>Our music shelf, <a href="../mass/">MASS</a>, has a page with a button for each activity and the controls that suit it.</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="body">
+            <div class="what">Hands free</div>
+            <h3>Your voice</h3>
+            <p>Tell a Home Assistant voice device what you'd like to do. Press the microphone key on your handheld remote, and it starts listening.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FREE + TRY IT ================= -->
+  <section class="wrap" id="try" aria-labelledby="free-h">
+    <div class="free">
+      <div class="eyebrow" style="color:var(--green)">Free. Properly free.</div>
+      <h2 id="free-h">No subscription, no premium version, no catch</h2>
+      <p class="lede">WHARP is free, open-source software, and the code is all on GitHub for anyone to see and improve. All you buy is the remote and its receiver.</p>
+
+      <div class="cols">
+        <div class="step">
+          <div class="n">First · order the parts</div>
+          <h3>Choose your remote</h3>
+          <p>Pick a remote you like and an ESP32 board for the receiver, from around $25 in total.</p>
+          <ul>
+            <li>While they're in the post, set up your first activities in Home Assistant.</li>
+            <li>Test them with the dashboard remote, using the equipment you already have.</li>
+          </ul>
+        </div>
+        <div class="step">
+          <div class="n">When you're ready · in your hand</div>
+          <h3>Add the handheld remote</h3>
+          <p>Set up the board with ESPHome, plug in the dongle and choose the remote in WHARP. Everything you've already set up works straight away.</p>
+          <ul>
+            <li>The step-by-step guide tells you what to check as you go.</li>
+            <li>Another room? Do the same again, with its own remote.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="same">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+        <span><b>Not sure yet? Try it before you buy.</b> You can set up and test WHARP with the dashboard remote alone. There's nothing to redo when you add the real one.</span>
+      </div>
+
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/MrEcosse/WHARP/blob/main/docs/installation.md">Start the installation guide</a>
+        <a class="btn ghost" href="https://github.com/MrEcosse/WHARP/blob/main/docs/remotes-known-to-work.md">See the tested remotes</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHAT YOU NEED ================= -->
+  <section class="wrap" aria-labelledby="need-h">
+    <div class="eyebrow">From sofa to screen</div>
+    <h2 id="need-h">What you'll need</h2>
+    <div class="needs">
+      <div class="need">
+        <div class="tag">The remote</div>
+        <h3>An Air Mouse remote</h3>
+        <p>From about US $9.50. Choose one with a USB dongle, not just Bluetooth or infrared. WHARP uses its keys and ignores the mouse pointer.</p>
+      </div>
+      <div class="need">
+        <div class="tag">The receiver</div>
+        <h3>An ESP32-S3 board</h3>
+        <p>From about US $10, with two USB ports. Add an OTG adapter for the dongle, from US $1, and a 5V power supply. A case is optional.</p>
+      </div>
+      <div class="need">
+        <div class="tag">Behind it all</div>
+        <h3>Home Assistant</h3>
+        <p>Version 2024.10 or later, already able to control each device. WHARP works through those integrations. Installing the dashboard remote from the Marketplace needs 2026.11.</p>
+      </div>
+      <div class="need">
+        <div class="tag opt">Optional</div>
+        <h3>Infrared &amp; RF boards</h3>
+        <p>From about US $2.25 for infrared. You only need these for equipment Home Assistant can't already reach.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL CTA ================= -->
+  <section class="wrap final" aria-labelledby="final-h">
+    <h2 id="final-h">Everything else is on GitHub</h2>
+    <p class="lede">Step-by-step installation, the full list of supported devices, tested remotes, and what's new in each version.</p>
+    <div class="ctas">
+      <a class="btn primary" href="https://github.com/MrEcosse/WHARP">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Visit WHARP on GitHub
+      </a>
+    </div>
+    <div class="status-note"><span class="dot" aria-hidden="true"></span>WHARP 1.0, in daily use</div>
+
+    <div class="small">
+      <p>WHARP is an independent project by Beyond the Veg. It is not affiliated with, endorsed by or supported by Home Assistant, ESPHome, the Open Home Foundation, Tessera or Logitech. Please bring questions about WHARP to its <a href="https://github.com/MrEcosse/WHARP/issues">GitHub issues</a>.</p>
+      <p>WHARP is licensed under the MIT License. Product names are trademarks of their owners, used only to say what WHARP works with or is similar to. Prices are approximate and vary by seller. The <a href="https://github.com/MrEcosse/WHARP/blob/main/docs/device-mappers.md">Device Mappers guide</a> shows which have been tested on real equipment.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  &copy; <span id="yr">2026</span> <a href="../">Beyond the Veg</a> &middot; Growing smarter homes &middot; <a href="../about/">About</a> &middot; <a href="https://github.com/MrEcosse">GitHub</a>
+</footer>
+
+<script>
+(function () {
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // The cards use Home Assistant's <ha-icon>, so this page supplies a small one of its own.
+  // Icons: Material Design Icons (pictogrammers.com), Apache License 2.0.
+  var ICONS = {"power":"M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.36,6.88 4,9.28 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,9.28 18.64,6.88 16.56,5.44M13,3H11V13H13","chevron-up":"M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z","chevron-down":"M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z","chevron-left":"M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z","chevron-right":"M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z","arrow-u-left-top":"M20 13.5C20 17.09 17.09 20 13.5 20H6V18H13.5C16 18 18 16 18 13.5S16 9 13.5 9H7.83L10.91 12.09L9.5 13.5L4 8L9.5 2.5L10.92 3.91L7.83 7H13.5C17.09 7 20 9.91 20 13.5Z","home":"M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z","menu":"M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z","play-pause":"M3,5V19L11,12M13,19H16V5H13M18,5V19H21V5","stop":"M18,18H6V6H18V18Z","rewind":"M11.5,12L20,18V6M11,18V6L2.5,12L11,18Z","fast-forward":"M13,6V18L21.5,12M4,18L12.5,12L4,6V18Z","skip-previous":"M6,18V6H8V18H6M9.5,12L18,6V18L9.5,12Z","skip-next":"M16,18H18V6H16M6,18L14.5,12L6,6V18Z","plus":"M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z","minus":"M19,13H5V11H19V13Z","volume-mute":"M3,9H7L12,4V20L7,15H3V9M16.59,12L14,9.41L15.41,8L18,10.59L20.59,8L22,9.41L19.41,12L22,14.59L20.59,16L18,13.41L15.41,16L14,14.59L16.59,12Z","television-guide":"M21,17V5H3V17H21M21,3A2,2 0 0,1 23,5V17A2,2 0 0,1 21,19H16V21H8V19H3A2,2 0 0,1 1,17V5A2,2 0 0,1 3,3H21M5,7H11V11H5V7M5,13H11V15H5V13M13,7H19V9H13V7M13,11H19V15H13V11Z","closed-caption-outline":"M5,4C4.45,4 4,4.18 3.59,4.57C3.2,4.96 3,5.44 3,6V18C3,18.56 3.2,19.04 3.59,19.43C4,19.82 4.45,20 5,20H19C19.5,20 20,19.81 20.39,19.41C20.8,19 21,18.53 21,18V6C21,5.47 20.8,5 20.39,4.59C20,4.19 19.5,4 19,4H5M4.5,5.5H19.5V18.5H4.5V5.5M7,9C6.7,9 6.47,9.09 6.28,9.28C6.09,9.47 6,9.7 6,10V14C6,14.3 6.09,14.53 6.28,14.72C6.47,14.91 6.7,15 7,15H10C10.27,15 10.5,14.91 10.71,14.72C10.91,14.53 11,14.3 11,14V13H9.5V13.5H7.5V10.5H9.5V11H11V10C11,9.7 10.91,9.47 10.71,9.28C10.5,9.09 10.27,9 10,9H7M14,9C13.73,9 13.5,9.09 13.29,9.28C13.09,9.47 13,9.7 13,10V14C13,14.3 13.09,14.53 13.29,14.72C13.5,14.91 13.73,15 14,15H17C17.3,15 17.53,14.91 17.72,14.72C17.91,14.53 18,14.3 18,14V13H16.5V13.5H14.5V10.5H16.5V11H18V10C18,9.7 17.91,9.47 17.72,9.28C17.53,9.09 17.3,9 17,9H14Z","keyboard-return":"M19,7V11H5.83L9.41,7.41L8,6L2,12L8,18L9.41,16.58L5.83,13H21V7H19Z"};
+  if (!customElements.get('ha-icon')) customElements.define('ha-icon', class extends HTMLElement {
+    connectedCallback() {
+      var d = ICONS[(this.getAttribute('icon') || '').slice(4)];
+      if (d) this.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:var(--ha-icon-size,24px);height:var(--ha-icon-size,24px);display:block"><path d="' + d + '"/></svg>';
+    }
+  });
+})();
+</script>
+<!-- A copy of dist/wharp-remote-cards.js from github.com/MrEcosse/WHARP-Dashboard-Cards (MIT License) -->
+<script src="wharp-remote-cards.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var SEL = 'input_select.demo', SCRIPT = 'script.demo';
+  var NAV = 'up down left right ok back home menu', PLAY = 'play pause play_pause';
+  var SKIP = ' next previous rewind fast_forward stop', COL = ' red green yellow blue';
+  var DIG = ' 0 1 2 3 4 5 6 7 8 9';
+  // Which keys each device takes, following WHARP's own Device Mappers.
+  var ACT = {
+    'Watch TV':        { dev: 'TV',             on: ['TV', 'Amplifier'],                   keys: NAV + ' guide captions enter channel_up channel_down ' + PLAY + COL + DIG },
+    'Watch Fire TV':   { dev: 'Fire TV',        on: ['TV', 'Fire TV', 'Amplifier'],        keys: NAV + ' ' + PLAY + SKIP + DIG },
+    'Play Blu-ray':    { dev: 'Blu-ray player', on: ['TV', 'Blu-ray player', 'Amplifier'], keys: NAV + ' ' + PLAY + SKIP + COL },
+    'Listen to Music': { dev: 'Music player',   on: ['Music player', 'Amplifier'],         keys: PLAY + SKIP + COL + ' channel_up channel_down' },
+    'Off':             { dev: '', on: [], keys: '' }
+  };
+  var DEVICES = ['TV', 'Fire TV', 'Blu-ray player', 'Music player', 'Amplifier'];
+  var NAMES = { ok: 'OK', play_pause: 'Play/pause', captions: 'Subtitles' };
+  var now = 'Watch TV', vol = 32, muted = false, cards = [];
+
+  var remote = $('remote');
+  if (!customElements.get('wharp-head-card')) { remote.textContent = 'The demonstration remote could not be loaded.'; return; }
+
+  function hass() {
+    var st = {};
+    st[SCRIPT] = { state: 'off', attributes: {} };
+    st[SEL] = { state: now, attributes: { options: Object.keys(ACT) } };
+    return { states: st, services: {}, callService: call };
+  }
+  function call(domain, service, data) {
+    if (domain === 'input_select') start(data.option, null); else press(data.key);
+    return Promise.resolve();
+  }
+  function show(k, kd, a, ad, d, dd, ok) {
+    [['f-key', k], ['f-key-d', kd], ['f-act', a], ['f-act-d', ad], ['f-dev', d], ['f-dev-d', dd]].forEach(function (p) { $(p[0]).textContent = p[1]; });
+    var s = $('steps');
+    s.classList.toggle('ignored', !ok);
+    s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
+  }
+  function room() {
+    $('devices').innerHTML = DEVICES.map(function (d) {
+      var on = ACT[now].on.indexOf(d) > -1;
+      var t = !on ? 'Off' : d === 'Amplifier' ? (muted ? 'Muted' : 'Volume ' + vol) : 'On';
+      return '<li class="' + (on ? 'on' : '') + '"><span class="dot"></span>' + d + '<span class="s">' + t + '</span></li>';
+    }).join('');
+  }
+  function start(option, key) {
+    now = option; muted = false;
+    var off = option === 'Off';
+    show(key || option, key ? 'Power is a toggle: it starts your chosen activity, or turns everything off.' : 'Choosing an activity changes the Activity Selector.',
+      option, off ? 'The Off Activity takes over.' : 'The Start Activity takes over.',
+      off ? 'Everything off' : ACT[option].on.join(', '), off ? 'The equipment turns off.' : 'What this activity needs turns on, with its inputs selected.', true);
+    refresh();
+  }
+  function press(key) {
+    if (key === 'power') { start(now === 'Off' ? 'Watch TV' : 'Off', 'Power'); return; }
+    var a = ACT[now], name = NAMES[key] || (key.charAt(0).toUpperCase() + key.slice(1).replace('_', ' ')), pressed = 'The remote only says which key it was.';
+    if (now === 'Off') {
+      show(name, pressed, 'Off', 'Nothing is running.', 'Ignored', 'Press Power or choose an activity to start.', false);
+    } else if (/^volume|^mute$/.test(key)) {
+      if (key === 'mute') muted = !muted; else { muted = false; vol = Math.max(0, Math.min(100, vol + (key === 'volume_up' ? 1 : -1))); }
+      show(name, pressed, now, 'Volume keys are set to go straight to the amplifier.', 'Amplifier', muted ? 'Muted.' : 'Volume is now ' + vol + '.', true);
+      room();
+    } else if (a.keys.split(' ').indexOf(key) > -1) {
+      show(name, pressed, now, "This activity's keys go to the " + a.dev + '.', a.dev, 'Its Device Mapper sends the ' + a.dev + "'s own command.", true);
+    } else {
+      show(name, pressed, now, "This activity's keys go to the " + a.dev + '.', 'Ignored', "The " + a.dev + "'s Device Mapper has no use for this key.", false);
+    }
+  }
+  function refresh() { var h = hass(); cards.forEach(function (c) { c.hass = h; }); room(); }
+
+  // Laid out as in a Home Assistant section: 12 columns, 56px rows, 8px gaps.
+  var LAYOUT = [['head', 12, 1], ['dpad', 6, 4], ['numpad', 6, 4], ['volume', 6, 3], ['transport', 6, 2], ['keys', 6, 1], ['activity', 12, 2]];
+  function build(finish) {
+    remote.textContent = '';
+    cards = LAYOUT.map(function (l) {
+      var c = document.createElement('wharp-' + l[0] + '-card');
+      c.layout = 'grid';
+      c.setConfig({ script: SCRIPT, activity_entity: SEL, name: 'Living room', finish: finish });
+      c.style.gridColumn = 'span ' + l[1];
+      c.style.gridRow = 'span ' + l[2];
+      remote.append(c);
+      return c;
+    });
+    refresh();
+  }
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      tabs.forEach(function (o) { o.setAttribute('aria-pressed', String(o === t)); });
+      build(t.getAttribute('data-finish'));
+    });
+  });
+  build('graphite');
+})();
+</script>
+</body>
+</html>
