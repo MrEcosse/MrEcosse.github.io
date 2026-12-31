@@ -33,7 +33,7 @@
   "applicationCategory": "MultimediaApplication",
   "applicationSubCategory": "Music player front end",
   "operatingSystem": "Raspberry Pi OS, Windows, macOS, Linux",
-  "softwareVersion": "1.0",
+  "softwareVersion": "1.2.0",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
@@ -150,6 +150,8 @@
   .card .media { aspect-ratio: 32 / 9; background: #000; border-bottom: 1px solid var(--line); position: relative; }
   .card .media video, .card .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .card .body { padding: 18px 20px 20px; }
+  .card.wide { grid-column: 1 / -1; }
+  .card .what a { color: inherit; }
   .card p { margin-top: 6px; color: var(--body); font-size: .95rem; }
   .card .what { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 
@@ -312,7 +314,7 @@
   <!-- ================= PARTY + ROOM ================= -->
   <section class="wrap" aria-labelledby="more-h">
     <div class="eyebrow">And when you want more</div>
-    <h2 id="more-h">A jukebox for parties, and a room you can control</h2>
+    <h2 id="more-h">A jukebox for parties, and the whole room at your fingertips</h2>
     <div class="duo">
       <article class="card">
         <div class="media"><video data-lazy src="media/party.mp4" poster="media/party.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></div>
@@ -328,6 +330,14 @@
           <div class="what">The Room page · optional, with Home Assistant</div>
           <h3>The room, at your fingertips</h3>
           <p>Add the room's heating, main lights, a scene or two and the curtains, shown as brass fittings on a wall. One tap from the shelf, set up from your phone.</p>
+        </div>
+      </article>
+      <article class="card wide">
+        <div class="media"><img src="media/sources.jpg" alt="The Sources page: a brass clock, a roller window showing TV over a button for each source, and a brass plate of TV controls" loading="lazy"></div>
+        <div class="body">
+          <div class="what">The Sources page · optional, with <a href="/wharp/">WHARP</a></div>
+          <h3>The TV and the rest of the AV, from the same display</h3>
+          <p>With <a href="/wharp/">WHARP</a> running the room's AV system, MASS becomes another remote for it, in the same brass. Choose a source and the roller spins to it. Below are volume and mute, then that source's own controls: a TV's D-pad and channels, a streaming box's transport keys, a CD player's eject, and your own shortcuts such as Netflix or Live TV. Choose Music and you're back on the shelves, with the amp switched on for you. MASS never talks to the devices itself: everything goes through WHARP, so the handheld remote, the display and Home Assistant stay in step.</p>
         </div>
       </article>
     </div>
@@ -356,12 +366,12 @@
       <div class="feat">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
         <h3>Sleeps when you do</h3>
-        <p>The screen goes dark after a while without a touch, and wakes with a tap or when the music starts.</p>
+        <p>After a while without a touch the screen goes dark, or shows a clock and the weather, and wakes with a tap or when the music starts.</p>
       </div>
       <div class="feat">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg></div>
         <h3>Works with your amp</h3>
-        <p>Volume and mute go through Music Assistant, and MASS can even work an infrared-only amp through Home Assistant.</p>
+        <p>Volume and mute go through Music Assistant, through WHARP, or even an infrared-only amp through Home Assistant.</p>
       </div>
       <div class="feat">
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div>
