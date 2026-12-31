@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuttings — smaller Home Assistant projects from Beyond the Veg</title>
+<meta name="description" content="Smaller free, open-source projects from Beyond the Veg: AV controls for Tessera wall panels, Tessera on the Lanbon L8 wall switch, and a Home Assistant blueprint that keeps two light switches in step.">
+<meta name="keywords" content="Beyond the Veg, Home Assistant, Tessera, Tessera plugin, AV wall panel, Lanbon L8, ESP32, touch screen, wall switch, light switch sync, two-way switch, blueprint, Zigbee, open source">
+<meta name="author" content="Beyond the Veg">
+<link rel="canonical" href="https://beyondtheveg.co.uk/cuttings/">
+<meta name="theme-color" content="#0d1115">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beyond the Veg">
+<meta property="og:url" content="https://beyondtheveg.co.uk/cuttings/">
+<meta property="og:title" content="Cuttings from Beyond the Veg">
+<meta property="og:description" content="Smaller free, open-source projects for Home Assistant and Tessera.">
+<meta property="og:image" content="https://beyondtheveg.co.uk/assets/beyond-the-veg-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beyondtheveg.co.uk/assets/beyond-the-veg-share.jpg">
+<style>
+  :root {
+    --bg: #0d1115;
+    --panel: #121820;
+    --ink: #eef2f3;
+    --body: #c9d5dc;
+    --muted: #9fb4c3;
+    --line: rgba(159, 180, 195, 0.16);
+    --teal: #00d8fa;
+    --green: #38f178;
+    --amber: #fca408;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background:
+      radial-gradient(1000px 520px at 50% -8%, rgba(0, 216, 250, 0.08), transparent 60%),
+      radial-gradient(900px 480px at 50% 112%, rgba(251, 128, 17, 0.07), transparent 60%),
+      var(--bg);
+    min-height: 100%;
+  }
+  body {
+    color: var(--ink);
+    font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  main { flex: 1; }
+  a { color: inherit; }
+  .wrap { width: min(1000px, 100% - 32px); margin-inline: auto; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .top a { text-decoration: none; }
+  .top .home { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .top .home img { height: 34px; width: auto; }
+  .top .links { display: flex; gap: 20px; font-size: .85rem; font-weight: 700; }
+  .top .links a { border-bottom: 1px solid var(--line); }
+  .top .links a:hover, .top .links a:focus-visible { border-color: var(--teal); }
+
+  .hero { text-align: center; padding: clamp(28px, 6vw, 56px) 0 0; }
+  .hero img { width: min(520px, 90%); height: auto; margin-inline: auto; display: block; }
+  .eyebrow { margin-top: 28px; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin-top: 8px; font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 800; line-height: 1.15; }
+
+  .lede { margin: 18px auto 0; max-width: 58ch; color: var(--body); font-size: clamp(1rem, 2vw, 1.12rem); }
+
+  .cutting { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(22px, 4vw, 48px); align-items: center; }
+  .pic { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #0f141a; }
+  .pic img { width: 100%; height: auto; display: block; }
+  .four { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .label { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .cutting h2 { margin-top: 6px; }
+  .cutting p { margin-top: 12px; color: var(--body); }
+  .facts { margin-top: 16px; list-style: none; display: grid; gap: 8px; color: var(--body); font-size: .95rem; }
+  .facts li { display: flex; gap: 12px; }
+  .facts li::before { content: ""; flex: none; width: 9px; height: 9px; margin-top: .5em; background: var(--green); }
+  .go { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px 22px; font-weight: 700; }
+  .go a { color: var(--teal); text-decoration: none; border-bottom: 1px solid transparent; }
+  .go a:hover, .go a:focus-visible { border-color: var(--teal); }
+
+  /* Light switch demonstration */
+  .switches { position: relative; padding: 24px 20px 22px; text-align: center; }
+  .bulb { width: 84px; height: 84px; margin: 0 auto; display: block; color: #46535e; transition: color .25s ease, filter .25s ease; }
+  .switches.lit .bulb { color: #ffc94a; filter: drop-shadow(0 0 22px rgba(255, 190, 60, .65)); }
+  .pair { margin-top: 18px; display: flex; justify-content: center; gap: clamp(24px, 6vw, 56px); }
+  .rocker { font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer; border-radius: 14px; }
+  .rocker:focus-visible { outline: 2px solid var(--teal); outline-offset: 6px; }
+  .rocker .plate { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 12px; background: #e7ebee; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+  .rocker i { display: block; width: 40px; height: 62px; border-radius: 6px; border: 1px solid #b9c2c9; background: linear-gradient(180deg, #fff 0 50%, #cfd6db 50%); transition: background .1s linear; }
+  .rocker[aria-pressed="true"] i { background: linear-gradient(180deg, #cfd6db 0 50%, #fff 50%); }
+  .rocker b, .rocker small { display: block; }
+  .rocker b { margin-top: 12px; font-size: .95rem; }
+  .rocker small { color: var(--muted); font-size: .8rem; }
+  .switches .hint { margin-top: 16px; color: var(--muted); font-size: .85rem; }
+
+  .care { margin-top: clamp(48px, 8vw, 80px); padding: 24px 26px; border: 1px solid rgba(56,241,120,.28); border-radius: 18px; background: rgba(56,241,120,.06); }
+  .care h2 { font-size: 1.25rem; }
+  .care p { margin-top: 8px; color: var(--body); }
+
+  h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); font-weight: 800; line-height: 1.2; }
+  section { padding-top: clamp(44px, 7vw, 72px); }
+  section > p { margin-top: 12px; color: var(--body); font-size: 1.02rem; }
+
+  .cta { margin-top: 26px; display: inline-flex; align-items: center; gap: 9px; padding: 13px 22px; border-radius: 999px; font-weight: 800; text-decoration: none; background: linear-gradient(90deg, #1fc45e, #04adc0); color: #05110b; box-shadow: 0 8px 28px rgba(4,173,192,.25); transition: transform .2s ease; }
+  .cta:hover { transform: translateY(-2px); }
+  .cta svg { width: 18px; height: 18px; }
+  .fine { margin-top: 40px; color: var(--muted); font-size: .8rem; }
+
+  footer { margin-top: clamp(48px, 8vw, 80px); padding: 28px 16px 32px; text-align: center; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  footer a:hover { border-color: var(--teal); }
+
+  @media (max-width: 680px) {
+    .cutting { grid-template-columns: minmax(0, 1fr); }
+    .top .home span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cta, .rocker i, .bulb { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Site">
+    <a class="home" href="../"><img src="../assets/favicon.svg" alt="" width="34" height="34"><span>Beyond the Veg</span></a>
+    <span class="links"><a href="../wharp/">WHARP</a><a href="../mass/">MASS</a><a href="../about/">About</a><a href="https://github.com/MrEcosse">GitHub</a></span>
+  </nav>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <img src="../assets/beyond-the-veg-logo.svg" width="671" height="255" alt="Beyond the Veg — Growing smarter homes">
+    <div class="eyebrow">Cuttings</div>
+    <h1>Small projects, ready to plant</h1>
+    <p class="lede">These aren't large-scale projects like our main crop. Each one solves a single problem well, and each is free, open source, maintained and supported.</p>
+  </header>
+
+  <section class="cutting" aria-labelledby="h-av">
+    <div class="pic"><img src="media/av-wall-panel.jpg" width="1200" height="900" alt="A Tessera touch panel with activities, playback keys, a D-pad, a number pad and volume beside heating, curtains and lighting scenes"></div>
+    <div>
+      <div class="label">Tessera plugin</div>
+      <h2 id="h-av">AV wall panel controls</h2>
+      <p>Proper media controls for a <a href="https://tessera-maxgramser.on-forge.com/">Tessera</a> touch panel. Change the channel, the volume or the input from the wall, in a cinema room, a lounge or a sports bar.</p>
+      <p>It's the ideal complement to <a href="../wharp/">WHARP</a>: use the handheld remote from the sofa and the panel on the wall, with the same activities on both.</p>
+      <ul class="facts">
+        <li>Five tiles: playback, D-pad, volume or channel, number pad, and a grid of inputs or activities.</li>
+        <li>Each key runs the Home Assistant action you choose, so it works with whatever Home Assistant can control.</li>
+        <li>Works on small and large Tessera screens.</li>
+      </ul>
+      <div class="go"><a href="https://github.com/MrEcosse/Tessera-Plugin-AV-Wall-Panel-Controls">View on GitHub &rarr;</a></div>
+    </div>
+  </section>
+
+  <section class="cutting" aria-labelledby="h-l8">
+    <div class="pic four">
+      <img src="media/l8-office.jpg" width="560" height="560" loading="lazy" alt="A Lanbon L8 wall switch showing buttons for an office's lights and power">
+      <img src="media/l8-thermostat.jpg" width="560" height="560" loading="lazy" alt="The L8 showing a thermostat">
+      <img src="media/l8-music.jpg" width="560" height="560" loading="lazy" alt="The L8 showing music controls">
+      <img src="media/l8-energy-flow.jpg" width="560" height="560" loading="lazy" alt="The L8 showing the home's energy flow">
+    </div>
+    <div>
+      <div class="label">Tessera board</div>
+      <h2 id="h-l8">Tessera on the Lanbon L8</h2>
+      <p>Turns the original Lanbon L8 smart wall switch into a Tessera screen. Your lights, heating, music and cameras go on its touch screen, and its relays and mood light still work.</p>
+      <ul class="facts">
+        <li>Add it to Tessera (0.4.135 or later) with a link. Updates then go over Wi-Fi.</li>
+        <li>Tested on the three-relay L8-HS. There are untested versions for the HB and HD, and a screen-only one for the HT.</li>
+        <li>The first install means taking the switch off the wall, with the mains off. Read the flashing guide first.</li>
+      </ul>
+      <div class="go"><a href="https://github.com/MrEcosse/tessera-board-lanbon-l8">View on GitHub &rarr;</a><a href="https://github.com/MrEcosse/tessera-board-lanbon-l8/blob/main/FLASHING.md">Flashing guide &rarr;</a></div>
+    </div>
+  </section>
+
+  <section class="cutting" aria-labelledby="h-sync">
+    <div class="pic switches" id="switches">
+      <svg class="bulb" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2ZM9 19.5h6V20a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-.5Z"/></svg>
+      <div class="pair">
+        <button class="rocker" type="button" id="sw-main" aria-pressed="false"><span class="plate"><i></i></span><b>Main switch</b><small>Wired to the light</small></button>
+        <button class="rocker" type="button" id="sw-follow" aria-pressed="false"><span class="plate"><i></i></span><b>Follower</b><small>Not wired to it</small></button>
+      </div>
+      <p class="hint">Press either switch</p>
+    </div>
+    <div>
+      <div class="label">Home Assistant blueprint</div>
+      <h2 id="h-sync">Resilient two-way light switch sync</h2>
+      <p>Keeps two switches in step, so either one works the light. It won't get stuck flicking them on and off, as simple sync automations can when a message arrives late.</p>
+      <ul class="facts">
+        <li>Checks that each command got through, and sends it again if not.</li>
+        <li>If the two ever disagree, the main switch wins and the other is put right.</li>
+        <li>Needs Home Assistant 2025.4 or later. Syncs on and off, not brightness or colour.</li>
+      </ul>
+      <div class="go"><a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FMrEcosse%2Fresilient-two-way-light-switch-sync%2Fblob%2Fmain%2Fblueprints%2Fautomation%2FMrEcosse%2Fresilient_two_way_switch_sync.yaml">Import the blueprint &rarr;</a><a href="https://github.com/MrEcosse/resilient-two-way-light-switch-sync">View on GitHub &rarr;</a></div>
+    </div>
+  </section>
+
+  <div class="care">
+    <h2>Small, but looked after</h2>
+    <p>Found a problem or have an idea? Open an issue on that project's GitHub page and we'll take a look.</p>
+    <a class="cta" href="https://github.com/MrEcosse?tab=repositories">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+      See everything on GitHub
+    </a>
+  </div>
+
+  <p class="fine">Beyond the Veg is independent, and not affiliated with or endorsed by Home Assistant, Tessera or Lanbon. Their names are trademarks of their owners.</p>
+</main>
+
+<footer>
+  &copy; <span id="yr">2026</span> <a href="../">Beyond the Veg</a> &middot; Growing smarter homes &middot; <a href="../about/">About</a> &middot; <a href="https://github.com/MrEcosse">GitHub</a>
+</footer>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+(function () {
+  // The switch you press changes at once; the other follows a moment later, as the blueprint does.
+  var box = document.getElementById('switches'), main = document.getElementById('sw-main'), follow = document.getElementById('sw-follow'), timer;
+  function set(sw, on) {
+    sw.setAttribute('aria-pressed', String(on));
+    if (sw === main) box.classList.toggle('lit', on);
+  }
+  [[main, follow], [follow, main]].forEach(function (p) {
+    p[0].addEventListener('click', function () {
+      var on = p[0].getAttribute('aria-pressed') !== 'true';
+      clearTimeout(timer);
+      set(p[0], on);
+      timer = setTimeout(function () { set(p[1], on); }, 350);
+    });
+  });
+})();
+</script>
+</body>
+</html>

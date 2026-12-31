@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beyond the Veg — Free, open-source Home Assistant &amp; Music Assistant projects</title>
-<meta name="description" content="Beyond the Veg grows free, open-source projects for Home Assistant and Music Assistant. MASS is out now: your music library as a touch-screen shelf on a Raspberry Pi bar display. WHARP and CHAOS are on the way.">
-<meta name="keywords" content="Home Assistant, Music Assistant, MASS, Music Assistant Shelf Selector, Raspberry Pi, touch screen, bar display, smart home, home automation, self-hosted, open source, WHARP, CHAOS, Beyond the Veg">
+<meta name="description" content="Beyond the Veg grows free, open-source projects for Home Assistant and Music Assistant. WHARP is a real handheld universal remote for your AV system. MASS is your music library as a touch-screen shelf. CHAOS is on the way.">
+<meta name="keywords" content="Home Assistant, Music Assistant, MASS, Music Assistant Shelf Selector, Raspberry Pi, touch screen, bar display, smart home, home automation, self-hosted, open source, WHARP, universal remote, Air Mouse, ESP32, CHAOS, Beyond the Veg">
 <meta name="author" content="Beyond the Veg">
 <link rel="canonical" href="https://beyondtheveg.co.uk/">
 <meta name="theme-color" content="#0d1115">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Beyond the Veg">
 <meta property="og:url" content="https://beyondtheveg.co.uk/">
 <meta property="og:title" content="Beyond the Veg — Growing smarter homes">
-<meta property="og:description" content="Free, open-source projects for Home Assistant and Music Assistant. MASS is out now; WHARP and CHAOS are on the way.">
+<meta property="og:description" content="Free, open-source projects for Home Assistant and Music Assistant. WHARP and MASS are out now; CHAOS is on the way.">
 <meta property="og:image" content="https://beyondtheveg.co.uk/assets/beyond-the-veg-share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -120,10 +120,16 @@
     text-align: left;
     opacity: 0; animation: fade .9s ease-out 4s forwards;
   }
+  .card.cuttings { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 22px; padding: 20px 24px; }
+  .card.cuttings svg { flex: none; width: 60px; height: 60px; }
+  .card.cuttings h2 { margin-top: 0; }
   .card--centred { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
   @media (max-width: 680px) {
     .projects { grid-template-columns: 1fr; }
     .card--centred { width: 100%; }
+    .topnav { left: 0; padding: 18px 16px; gap: 6px 15px; flex-wrap: wrap; justify-content: flex-end; }
+    .card.cuttings { align-items: flex-start; gap: 16px; padding: 20px; }
+    .card.cuttings svg { width: 44px; height: 44px; }
   }
   .card {
     border: 1px solid var(--line);
@@ -168,17 +174,29 @@
 </style>
 </head>
 <body>
-<nav class="topnav" aria-label="Site"><a href="mass/">MASS</a><a href="about/">About</a><a href="https://github.com/MrEcosse">GitHub</a></nav>
+<nav class="topnav" aria-label="Site"><a href="wharp/">WHARP</a><a href="mass/">MASS</a><a href="cuttings/">Cuttings</a><a href="about/">About</a><a href="https://github.com/MrEcosse">GitHub</a></nav>
 <main>
   <h1>
     <img class="hero-logo" src="assets/beyond-the-veg-animated.svg" width="671" height="255" alt="Beyond the Veg — Growing smarter homes">
   </h1>
 
   <p class="intro">Free, open-source projects that make Home Assistant feel at home in the living room.</p>
-  <a class="soon" href="mass/"><span class="dot" aria-hidden="true"></span>Out now: MASS <span class="arrow" aria-hidden="true">&rarr;</span></a>
+  <a class="soon" href="wharp/"><span class="dot" aria-hidden="true"></span>Out now: WHARP <span class="arrow" aria-hidden="true">&rarr;</span></a>
 
   <section class="projects" aria-label="Projects">
-    <a class="card card--centred card--link" href="mass/">
+    <a class="card card--centred card--link" href="wharp/">
+      <div class="media">
+        <img src="assets/wharp-animated.svg" width="745" height="255" alt="WHARP logo: a remote sending signals into a house">
+      </div>
+      <div class="body">
+        <div class="label">Wireless Home Assistant Remote Project</div>
+        <h2>WHARP</h2>
+        <p>A real handheld remote for Home Assistant. One inexpensive, ready-made remote runs your whole AV system, from around $25 including its receiver.</p>
+        <span class="status">Freshly harvested · Free · Available now</span>
+        <span class="more">Find out more <span aria-hidden="true">&rarr;</span></span>
+      </div>
+    </a>
+    <a class="card card--link" href="mass/">
       <div class="media">
         <img src="assets/mass-animated.svg" width="745" height="255" alt="MASS logo: a shelf of album spines with one pulled out and playing">
       </div>
@@ -186,21 +204,10 @@
         <div class="label">Music Assistant Shelf Selector</div>
         <h2>MASS</h2>
         <p>Your local and streaming music, podcasts, audiobooks and radio, all on one shelf. Tap one to pull it out, then press play.</p>
-        <span class="status">Freshly harvested · Free · Available now</span>
+        <span class="status">Free · Available now</span>
         <span class="more">Find out more <span aria-hidden="true">&rarr;</span></span>
       </div>
     </a>
-    <article class="card">
-      <div class="media">
-        <img src="assets/wharp-animated.svg" width="745" height="255" alt="WHARP logo: a remote sending signals into a house">
-      </div>
-      <div class="body">
-        <div class="label">Wireless Home Assistant Remote Project</div>
-        <h2>WHARP</h2>
-        <p>Turn an off-the-shelf wireless remote into an activity-based controller for your whole AV setup.</p>
-        <span class="status">Harvest soon</span>
-      </div>
-    </article>
     <article class="card">
       <div class="media">
         <img src="assets/chaos-animated.svg" width="745" height="255" alt="CHAOS logo: a house with its windows lighting up in turn, and a seedling sprouting from the roof">
@@ -212,6 +219,14 @@
         <span class="status">Germinated</span>
       </div>
     </article>
+    <a class="card cuttings" href="cuttings/">
+      <svg viewBox="0 0 48 48" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="#fb8011" d="M24 44V17"/><path stroke="#38f178" d="M24 28c-9 0-14-5-14-13 9 0 14 5 14 13Z"/><path stroke="#38f178" d="M24 20c0-8 5-14 14-15 1 9-5 15-14 15Z"/><path stroke="#fb8011" d="m19 45 10-4"/></svg>
+      <div>
+        <h2>Cuttings</h2>
+        <p>Smaller projects, each maintained and supported: Tessera wall panels and switches, and a light switch blueprint.</p>
+        <span class="more">See the cuttings <span aria-hidden="true">&rarr;</span></span>
+      </div>
+    </a>
   </section>
   <a class="soon about-pill" href="about/">About Beyond the Veg <span class="arrow" aria-hidden="true">&rarr;</span></a>
 </main>
